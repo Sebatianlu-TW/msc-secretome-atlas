@@ -598,7 +598,7 @@
               return `
                 <div class="prov-card">
                   <div class="prov-top">
-                    <span class="prov-study">${esc(c.study)} (${c.year})</span>
+                    <span class="prov-study">${esc(c.study.includes(String(c.year)) ? c.study : `${c.study} (${c.year})`)}</span>
                     <span class="badge ${pBadge}">${esc(c.platform)}</span>
                   </div>
                   <div class="prov-meta">

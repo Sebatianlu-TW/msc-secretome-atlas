@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>人類多來源 MSC Secretome 公開蛋白質體累積圖譜 | Multi-Source MSC Secretome Atlas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Sticky Top Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">MSC</div>
+        <div>
+          <div class="brand-title">人類多來源 MSC Secretome 蛋白質體圖譜</div>
+          <div class="brand-sub">Multi-Source Public Proteomics Atlas · 2019–2026</div>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="#overview">交集總圖</a>
+        <a href="#similarity">相似度與區室</a>
+        <a href="#tissue-sources">各組織來源解析</a>
+        <a href="#licensing">發炎預激活</a>
+        <a href="#provenance">資料來源清冊</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Hero Summary -->
+    <section class="hero-card">
+      <div class="hero-top">
+        <div>
+          <span class="pill pill-accent">Step 1 · 跨組織來源 Secretome 累積與差異比較</span>
+          <h1>人類 6 大組織來源 MSC Secretome 共同與差異標的儀表板</h1>
+          <p class="hero-desc">
+            整合 <strong>7 項公開蛋白質體來源</strong>（含 2026 年 PRIDE Archive Orbitrap Astral DIA 與跨來源頭對頭比較研究，共 <strong>19 個標準化佇列</strong>），
+            涵蓋 <strong>AD-MSC、BM-MSC、UC/WJ-MSC、PL-MSC、Dental-MSC (DPSC/SHED) 與 iPSC-MSC</strong>；
+            全面對照 <strong>UniProtKB Human Reviewed</strong> 與 <strong>ExoCarta v6 / Vesiclepedia v5.1</strong>，作為後續可成藥標的探索之資料基礎。
+          </p>
+        </div>
+        <div class="hero-meta">
+          <div class="meta-chip">物種：<em>Homo sapiens</em> (9606)</div>
+          <div class="meta-chip" id="meta-updated">更新日期：2026-12-30</div>
+        </div>
+      </div>
+      <div class="kpi-grid" id="kpi-grid"></div>
+    </section>
+
+    <!-- SECTION 1: HERO INTERSECTION PLOT (UpSet) -->
+    <section id="overview" class="card section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">OVERVIEW INTERSECTION</span>
+          <h2>總圖：6 大 MSC 組織來源交集分析（共同標的 vs. 來源獨有標的）</h2>
+          <p class="section-desc">
+            採用生物資訊標準 <strong>互動式 UpSet 交集圖</strong> 取代難以閱讀的六圓韋恩圖。上方柱狀圖代表各來源組合之交集基因數，下方圓點連線標示所屬組織組合；
+            <strong>點擊任意柱狀條</strong>，下方即刻展開該交集組合的完整蛋白標的、可溶性/EV 分類與原始資料來源佇列。
+          </p>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls-bar">
+        <div class="control-group">
+          <label>分析資料子集：</label>
+          <div class="segmented" id="scope-switcher">
+            <button class="seg-btn active" data-scope="secreted">經典分泌 / ECM <span class="cnt" id="cnt-secreted">807</span></button>
+            <button class="seg-btn" data-scope="dda_secreted">僅 DDA 經典分泌 <span class="cnt" id="cnt-dda">532</span></button>
+            <button class="seg-btn" data-scope="bonafide">廣義真實 Secretome <span class="cnt" id="cnt-bonafide">4,964</span></button>
+            <button class="seg-btn" data-scope="all">全部檢出蛋白 <span class="cnt" id="cnt-all">6,003</span></button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label>交集排序：</label>
+          <div class="segmented" id="sort-switcher">
+            <button class="seg-btn active" data-sort="tier">保守度優先 (6/6 → 1/6)</button>
+            <button class="seg-btn" data-sort="size">交集大小優先</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Legend & Quick Presets -->
+      <div class="legend-row">
+        <div class="legend-items">
+          <span class="legend-item"><i class="dot" style="background:#059669"></i>6/6 全來源通用核心</span>
+          <span class="legend-item"><i class="dot" style="background:#2563eb"></i>5/6 高度保守核心</span>
+          <span class="legend-item"><i class="dot" style="background:#6366f1"></i>2–4/6 部分組織共有</span>
+          <span class="legend-item"><i class="dot" style="background:#ea580c"></i>單一組織來源獨有</span>
+        </div>
+        <div class="quick-pills" id="upset-presets">
+          <button class="chip-btn active" data-preset="pan6">檢視 6/6 全組織共同核心</button>
+          <button class="chip-btn" data-preset="core5">檢視 5/6 高度保守核心</button>
+          <button class="chip-btn" data-preset="unique_all">檢視所有單一組織獨有</button>
+        </div>
+      </div>
+
+      <!-- UpSet SVG Canvas -->
+      <div class="upset-wrapper">
+        <div id="upset-chart" class="upset-svg-container"></div>
+        <div id="upset-tooltip" class="floating-tooltip hidden"></div>
+      </div>
+
+      <!-- Interactive Intersection Target Explorer -->
+      <div class="explorer-panel">
+        <div class="explorer-header">
+          <div>
+            <h3 id="explorer-title">目前檢視交集：6/6 全組織通用核心</h3>
+            <p class="explorer-sub" id="explorer-subtitle">共 210 個標的</p>
+          </div>
+          <div class="explorer-tools">
+            <input type="text" id="explorer-search" class="input-search" placeholder="搜尋基因符號、蛋白名稱或資料佇列..." />
+            <select id="explorer-compartment" class="input-select">
+              <option value="ALL">全部區室分類</option>
+              <option value="Classical_Soluble_Secreted">純可溶性分泌 (Classical Soluble)</option>
+              <option value="Secreted_and_EV_Shared">分泌與 EV 共有 (Secreted + EV)</option>
+              <option value="Membrane_Shed_or_Receptor">膜脫落/受體 (Membrane/Shed)</option>
+              <option value="Signal_Positive_Secreted_or_ER">含訊號胜肽 (Signal+)</option>
+              <option value="EV_Enriched_Cargo">EV 高可信載體 (EV Cargo)</option>
+              <option value="EV_Reported_NonClassical">EV 曾報導非典型</option>
+              <option value="Intracellular_or_Unclassified">胞內/未分類背景</option>
+            </select>
+            <button id="explorer-export" class="btn-outline">匯出目前交集 CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>基因符號</th>
+                <th>UniProt</th>
+                <th>蛋白質名稱</th>
+                <th>覆蓋來源</th>
+                <th>原始佇列數</th>
+                <th>可溶性 / EV 區室分類</th>
+                <th>MSC EV 文獻數</th>
+                <th>檢出資料來源佇列（溯源）</th>
+              </tr>
+            </thead>
+            <tbody id="explorer-tbody"></tbody>
+          </table>
+        </div>
+        <div class="table-footer">
+          <span id="explorer-count-note"></span>
+          <div class="pagination" id="explorer-pagination"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: 6x6 JACCARD SIMILARITY & COMPARTMENT BREAKDOWN -->
+    <section id="similarity" class="two-col-grid section-block">
+      <div class="card">
+        <div class="section-header compact">
+          <div>
+            <span class="section-kicker">PAIRWISE SIMILARITY</span>
+            <h2>6×6 組織來源相似度熱圖（Jaccard Index）</h2>
+            <p class="section-desc">隨上方資料子集同步切換；點擊任一兩組織交會格可檢視該兩來源的共同標的。</p>
+          </div>
+        </div>
+        <div id="jaccard-heatmap" class="heatmap-container"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-header compact">
+          <div>
+            <span class="section-kicker">SOLUBLE VS. EV DECONVOLUTION</span>
+            <h2>分泌區室與 EV 載體分佈</h2>
+            <p class="section-desc">結合 UniProtKB（Secreted / Signal / ECM）與 ExoCarta v6 + Vesiclepedia v5.1 區分可溶性因子、EV 共有與裂解背景。</p>
+          </div>
+        </div>
+        <div id="compartment-chart" class="compartment-container"></div>
+        <div class="callout-note">
+          <strong>平台深度提醒：</strong>因 <code>PXD068866</code>（AD/PL）與 <code>PXD082583</code>（UC）使用高靈敏度 Orbitrap Astral DIA，
+          直接比較「總檢出數」會受儀器深度影響；切換上方「<strong>僅 DDA 經典分泌</strong>」或檢視下方「<strong>同研究頭對頭定量 log₂FC</strong>」可獲得最公平的跨組織差異比較。
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: TISSUE SOURCE DEEP DIVES -->
+    <section id="tissue-sources" class="card section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">TISSUE-ORIGIN DEEP DIVE</span>
+          <h2>各組織來源深度解析、代表差異標的與公開資料溯源</h2>
+          <p class="section-desc">
+            點擊下方各組織來源卡片，檢視其核心生物學軸線、<strong>納入的每一項公開研究與 PRIDE 專案連結</strong>、同研究頭對頭定量高富集蛋白（log₂FC ≥ 1.5）以及 MSigDB Hallmark / KEGG / GO / Reactome 顯著通路。
+          </p>
+        </div>
+      </div>
+
+      <!-- Source Selector Grid -->
+      <div class="source-tabs" id="source-tabs"></div>
+
+      <!-- Active Source Panel -->
+      <div id="source-detail-panel" class="source-detail"></div>
+    </section>
+
+    <!-- SECTION 4: INFLAMMATORY LICENSING -->
+    <section id="licensing" class="card section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">FUNCTIONAL STATE SHIFT</span>
+          <h2>補充觀察：IFN-γ / TNF-α 發炎預激活（Inflammatory Licensing）全局誘導特徵</h2>
+          <p class="section-desc">
+            資料來源：<strong>Hodgson-Garms et al. (2025, <em>npj Regen Med</em>, <a href="https://doi.org/10.1038/s41536-024-00382-y" target="_blank" rel="noopener">10.1038/s41536-024-00382-y</a> / <a href="https://www.ebi.ac.uk/pride/archive/projects/PXD055113" target="_blank" rel="noopener">PXD055113</a>)</strong>。
+            橫跨 iMSC、BM、UC 與 AD 四種來源，在靜息態幾乎不表現、但經發炎刺激後劇烈上升的 24 個免疫調節分泌因子（log₂FC ≥ 2, adj.p &lt; 0.05），後續評估免疫調控型可成藥標的時應一併考量。
+          </p>
+        </div>
+      </div>
+      <div id="licensing-chart" class="licensing-grid"></div>
+    </section>
+
+    <!-- SECTION 5: FULL DATA PROVENANCE REGISTRY -->
+    <section id="provenance" class="card section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">DATA PROVENANCE &amp; EXTENSIBLE REGISTRY</span>
+          <h2>公開資料來源完整清冊與註解資料庫版本</h2>
+          <p class="section-desc">
+            本圖譜採用模組化累積架構（<code>datasets/dataset_registry.tsv</code> + <code>scripts/build_secretome_atlas.py</code>），每項資料集皆明確紀錄 DOI / PRIDE 編號、樣本數、質譜平台與嚴格 QC 標準。
+          </p>
+        </div>
+        <button id="export-registry-csv" class="btn-outline">匯出資料清冊 CSV</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>佇列代號 (Cohort ID)</th>
+              <th>研究 / 資料來源</th>
+              <th>年份</th>
+              <th>DOI / PRIDE 連結</th>
+              <th>組織來源</th>
+              <th>亞型 / 狀態</th>
+              <th>質譜平台</th>
+              <th>樣本規模</th>
+              <th>QC 納入標準</th>
+              <th>標準化基因數</th>
+            </tr>
+          </thead>
+          <tbody id="registry-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="ref-db-grid">
+        <div class="ref-db-card">
+          <div class="ref-db-title">UniProtKB Human Reviewed</div>
+          <div class="ref-db-desc">20,188 官方主要 HGNC 基因符號與 20,844 同義詞；提供 Secreted、Signal peptide、ECM 與 Transmembrane 精準註解。</div>
+        </div>
+        <div class="ref-db-card">
+          <div class="ref-db-title">ExoCarta v6 (2025-03)</div>
+          <div class="ref-db-desc">8,110 個人類外泌體基因、Top 100 核心 EV 標記與 20 項 MSC 專屬外泌體研究標記。</div>
+        </div>
+        <div class="ref-db-card">
+          <div class="ref-db-title">Vesiclepedia v5.1</div>
+          <div class="ref-db-desc">13,812 個人類胞外囊泡基因與 76 項 MSC 專屬 EV 實驗紀錄，輔助區分可溶性因子與 EV 載體。</div>
+        </div>
+        <div class="ref-db-card">
+          <div class="ref-db-title">Enrichr &amp; g:Profiler</div>
+          <div class="ref-db-desc">MSigDB_Hallmark_2020、KEGG_2021_Human、GO_Biological_Process_2023 與 Reactome (FDR ≤ 0.05)。</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>人類多來源 MSC Secretome 公開蛋白質體累積圖譜 · Built with <code>msc-secretome-proteomics</code> workflow</span>
+      <span>Step 1 完成：跨組織交集與來源解析 → Step 2 預備：STRING + Open Targets 可成藥標的映射</span>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

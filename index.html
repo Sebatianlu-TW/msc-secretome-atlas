@@ -16,8 +16,8 @@
       <div class="brand">
         <div class="brand-badge">MSC</div>
         <div>
-          <div class="brand-title">人類多來源 MSC Secretome 蛋白質體圖譜 <span class="ver-pill">v2.0</span></div>
-          <div class="brand-sub">Quantitative Multi-Source Atlas &amp; Neuroinflammation / OL Maturation Target Discovery</div>
+          <div class="brand-title">人類多來源 MSC Secretome 蛋白質體圖譜 <span class="ver-pill">v2.1</span></div>
+          <div class="brand-sub">Quantitative Atlas · Neuroinflammation · OL Maturation · Autophagy · Neuroprotection</div>
         </div>
       </div>
       <nav class="nav-links">
@@ -25,8 +25,8 @@
         <a href="#similarity">修正相似度</a>
         <a href="#quantitative-v2">定量 τ 與變異拆解</a>
         <a href="#tissue-sources">各組織來源</a>
-        <a href="#neuro-ol-targets">神經發炎/OL 標的</a>
-        <a href="#anchor-panel">10 因子驗證 Panel</a>
+        <a href="#neuro-ol-targets">四軸可成藥標的</a>
+        <a href="#anchor-panel">12 因子驗證 Panel</a>
         <a href="#provenance">資料與培養清冊</a>
       </nav>
     </div>
@@ -37,12 +37,12 @@
     <section class="hero-card">
       <div class="hero-top">
         <div>
-          <span class="pill pill-accent">Atlas v2.0 · 定量 Rank / τ 特異性 + 變異數拆解 + 神經發炎 / OL 成熟可成藥標的</span>
-          <h1>人類 6 大組織來源 MSC Secretome 累積圖譜與神經／髓鞘可成藥標的儀表板</h1>
+          <span class="pill pill-accent">Atlas v2.1 · 定量 Rank / τ + 變異拆解 + 四軸神經可成藥標的（OL / 發炎 / 促自噬 / 神經保護）</span>
+          <h1>人類 6 大組織來源 MSC Secretome 累積圖譜與四軸神經可成藥標的儀表板</h1>
           <p class="hero-desc">
             整合 <strong>7 項公開蛋白質體來源</strong>（共 <strong>19 個標準化佇列</strong>、涵蓋 <strong>AD、BM、UC/WJ、PL、Dental [DPSC/SHED] 與 iPSC-MSC</strong>），
             全面升級為<strong>研究內 Percentile Rank 定量比較</strong>、<strong>Yanai 組織特異性指數 (τ)</strong>、<strong>培養條件 Metadata 與 PERMANOVA 變異數拆解</strong>，
-            並串接 <strong>STRING (≥0.7) + Open Targets Platform + QuickGO</strong> 完成<strong>神經發炎／寡突膠質細胞（OL）成熟</strong>可成藥標的篩選與 10 因子濕實驗錨點 Panel。
+            並串接 <strong>STRING (≥0.7) + Open Targets Platform + QuickGO</strong> 完成<strong>神經發炎、寡突膠質細胞（OL）成熟、促進自噬（Autophagy）與神經保護（Neuroprotection）</strong>四軸可成藥標的篩選與 12 因子濕實驗錨點 Panel。
           </p>
         </div>
         <div class="hero-meta">
@@ -288,40 +288,48 @@
       <div id="source-detail-panel" class="source-detail"></div>
     </section>
 
-    <!-- SECTION 5 (NEW STEP 2): NEUROINFLAMMATION & OL MATURATION DRUGGABLE TARGETS -->
+    <!-- SECTION 5 (STEP 2 v2.1): 4-AXIS NEURO / OL / AUTOPHAGY / NEUROPROTECTION DRUGGABLE TARGETS -->
     <section id="neuro-ol-targets" class="card section-block">
       <div class="section-header">
         <div>
-          <span class="section-kicker">STEP 2 · FOCUSED DRUGGABLE TARGET DISCOVERY</span>
-          <h2>神經發炎 / 寡突膠質細胞（OL）成熟可成藥標的篩選（STRING + Open Targets + QuickGO）</h2>
+          <span class="section-kicker">STEP 2 · 4-AXIS NEURO-THERAPEUTIC DRUGGABLE TARGETS</span>
+          <h2>四軸可成藥標的篩選：神經發炎 · OL 成熟 · 促進自噬 (Autophagy) · 神經保護</h2>
           <p class="section-desc">
-            聚焦於<strong>中樞神經發炎（Microglia / 神經免疫）</strong>與<strong>寡突膠質細胞分化／髓鞘修復（OL Maturation / Remyelination）</strong>雙軸：
-            先由本圖譜中 88 個神經／發炎相關 MSC 分泌配體與酵素出發，透過 <strong>STRING v12（人類 9606，高可信分數 ≥ 0.700）</strong> 映射宿主受體與下游效應蛋白，
-            再即時查詢 <strong>Open Targets Platform</strong>（可成藥性 Tractability、Phase I–IV 既有臨床藥物、中樞脫髓鞘/神經退化疾病關聯分數與安全警示）及 <strong>QuickGO</strong> 註解，共篩選出 <strong>117 個高價值可成藥標的</strong>。
+            由本圖譜中 <strong>137 個神經／自噬／保護相關 MSC 分泌與 Exosome 配體</strong>出發，透過 <strong>STRING v12（人類 9606，高可信 ≥ 0.700）</strong> 映射宿主受體與下游效應蛋白，
+            再即時查詢 <strong>Open Targets Platform</strong>（Tractability、Phase I–IV 臨床藥物、CNS 疾病關聯分數與安全事件）與 <strong>QuickGO</strong>（<code>GO:0048709/0042552</code> OL/髓鞘、<code>GO:0150076/0001774</code> 神經發炎/小膠質、<code>GO:0010508/0016239</code> 促進自噬、<code>GO:0043524</code> 神經抗凋亡保護）。
+            針對自噬軸特別區分「<strong>抑制煞車促自噬</strong>（如抑制 MTOR/AKT1/BCL2/EGFR）」、「<strong>活化啟動促自噬</strong>（如 AMPK/ULK1/SIRT1/TFEB/CST3）」與「<strong>溶酶體通量增強</strong>（如 GRN/SORT1/PSAP/GBA1）」。
           </p>
         </div>
-        <button id="neuro-export" class="btn-outline">匯出可成藥標的 CSV</button>
+        <button id="neuro-export" class="btn-outline">匯出四軸標的 CSV</button>
       </div>
 
       <div class="neuro-summary-strip" id="neuro-summary-strip"></div>
 
       <div class="controls-bar">
         <div class="control-group">
-          <label>生物學軸線：</label>
+          <label>四軸功能篩選：</label>
           <div class="segmented" id="neuro-axis-switcher">
-            <button class="seg-btn active" data-axis="ALL">全部 (117)</button>
-            <button class="seg-btn" data-axis="Dual">雙重軸線 (OL + 神經發炎)</button>
-            <button class="seg-btn" data-axis="OL">OL 成熟 / 髓鞘修復</button>
-            <button class="seg-btn" data-axis="Neuro">神經發炎 / 小膠質細胞</button>
+            <button class="seg-btn active" data-axis="ALL">全部標的</button>
+            <button class="seg-btn" data-axis="MULTI3">全方位多軸 (≥3 軸)</button>
+            <button class="seg-btn" data-axis="OL">OL 成熟 / 髓鞘</button>
+            <button class="seg-btn" data-axis="Neuro">神經發炎 / 小膠質</button>
+            <button class="seg-btn" data-axis="Auto">促進自噬 (Autophagy)</button>
+            <button class="seg-btn" data-axis="NP">神經保護 (Neuroprotection)</button>
           </div>
         </div>
         <div class="control-group">
-          <label>可成藥分級：</label>
+          <label>進階篩選：</label>
+          <select id="neuro-auto-moa" class="input-select">
+            <option value="ALL">全部自噬機制</option>
+            <option value="Activate_to_Promote_Autophagy">促自噬：活化啟動型</option>
+            <option value="Inhibit_Brake_to_Promote_Autophagy">促自噬：抑制煞車型 (如MTOR/BCL2)</option>
+            <option value="Lysosomal_Autophagy_Flux">促自噬：溶酶體通量增強型</option>
+          </select>
           <select id="neuro-tier-filter" class="input-select">
             <option value="ALL">全部可成藥層級</option>
-            <option value="Tier1_Approved_Drug">Tier 1：已有核准藥物 (Ph4)</option>
+            <option value="Tier1_Approved_Drug">Tier 1：已核准藥物 (Ph4)</option>
             <option value="Tier2_Clinical_Ph1to3">Tier 2：臨床試驗中 (Ph1–3)</option>
-            <option value="Tier3_Preclinical_Tractable">Tier 3：臨床前具 Pocket/抗體可成藥性</option>
+            <option value="Tier3_Preclinical_Tractable">Tier 3：臨床前可成藥 (SM/AB)</option>
           </select>
           <select id="neuro-src-filter" class="input-select">
             <option value="ALL">全部上游 MSC 來源</option>
@@ -333,7 +341,7 @@
             <option value="Dental">Dental-MSC 高豐度配體 (Rank ≥ 0.65)</option>
             <option value="iPSC">iPSC-MSC 高豐度配體 (Rank ≥ 0.65)</option>
           </select>
-          <input type="text" id="neuro-search" class="input-search" style="width:200px" placeholder="搜尋標的、配體或藥物..." />
+          <input type="text" id="neuro-search" class="input-search" style="width:185px" placeholder="搜尋標的、配體或藥物..." />
         </div>
       </div>
 
@@ -342,13 +350,13 @@
           <thead>
             <tr>
               <th>可成藥標的 (Open Targets)</th>
-              <th>神經 / OL 軸線</th>
-              <th>綜合優先分</th>
+              <th>涵蓋功能軸線與促自噬機制</th>
+              <th>優先分</th>
               <th>可成藥性與 Modality</th>
               <th>最高臨床期與代表藥物</th>
-              <th>CNS 疾病關聯分數與安全事件</th>
-              <th>上游 MSC Secretome 配體（含預激活誘導）</th>
-              <th>各來源配體豐度 (AD·BM·UC·PL·De·iP)</th>
+              <th>CNS 疾病分數與安全</th>
+              <th>上游 MSC 配體（含預激活 / exosome）</th>
+              <th>各來源配體豐度</th>
             </tr>
           </thead>
           <tbody id="neuro-tbody"></tbody>
@@ -360,18 +368,18 @@
       </div>
     </section>
 
-    <!-- SECTION 6 (NEW): 10-FACTOR MINIMAL ANCHOR VALIDATION PANEL -->
+    <!-- SECTION 6: 12-FACTOR MINIMAL ANCHOR VALIDATION PANEL -->
     <section id="anchor-panel" class="card section-block">
       <div class="section-header">
         <div>
           <span class="section-kicker">WET-LAB BRIDGE · MINIMAL ANCHOR PANEL</span>
-          <h2>10 因子最小黃金錨點驗證清單（Olink / ELISA 濕實驗對接建議）</h2>
+          <h2>12 因子最小黃金錨點驗證清單（Olink / ELISA 濕實驗對接建議）</h2>
           <p class="section-desc">
             公開蛋白質體整合屬假說生成（hypothesis-generating）；為將內部自製 MSC 條件培養液精準錨定進本公開圖譜座標系，
-            依定量 Rank、Yanai τ 與神經／發炎 MoA 篩選出 <strong>10 個高代表性、市售 ELISA / Olink 易取得之最小驗證 Panel</strong>（3 個泛來源內控 CQA + 4 個組織來源鑑別標記 + 3 個發炎預激活與 OL/神經修復效力指標）。
+            依定量 Rank、Yanai τ 與四軸 MoA 篩選出 <strong>12 個高代表性、市售 ELISA / Olink 易取得之最小驗證 Panel</strong>（3 個泛來源內控 CQA + 4 個組織來源鑑別標記 + 5 個涵蓋神經發炎／OL 成熟／促進自噬／神經保護之效力指標）。
           </p>
         </div>
-        <button id="anchor-export" class="btn-outline">匯出 10 因子 Panel CSV</button>
+        <button id="anchor-export" class="btn-outline">匯出 12 因子 Panel CSV</button>
       </div>
       <div id="anchor-panel-grid" class="anchor-grid"></div>
     </section>

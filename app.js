@@ -56,6 +56,7 @@
     sourceTableQuery: "",
     sourceTablePage: 1,
     neuroAxis: "ALL",
+    neuroAutoMoa: "ALL",
     neuroTier: "ALL",
     neuroSrc: "ALL",
     neuroQuery: "",
@@ -158,8 +159,8 @@
       { label: "經典分泌 / ECM 核心集", value: s.total_classical_secreted_or_ecm.toLocaleString(), sub: `總聯集 ${s.total_unique_genes.toLocaleString()} 基因` },
       { label: "6/6 通用核心 & 低 τ 穩定", value: `${s.pan_6of6_classical_secreted} / ${lowTau}`, sub: "210 全來源共有 · 90 低 τ (τ<0.25)" },
       { label: "同研究純組織變異 (R²)", value: "39–82%", sub: "跨研究平台批次佔 52.3%" },
-      { label: "神經發炎 / OL 可成藥標的", value: DATA.neuro_ol_targets.length.toLocaleString(), sub: `其中 ${ph4Neuro} 個具 Phase 4 核准藥物` },
-      { label: "濕實驗錨點驗證 Panel", value: `${DATA.anchor_panel.length} 因子`, sub: "3 CQA + 4 來源鑑別 + 3 效力指標" },
+      { label: "四軸神經可成藥標的", value: DATA.neuro_ol_targets.length.toLocaleString(), sub: `其中 ${ph4Neuro} 個具 Phase 4 核准藥物` },
+      { label: "濕實驗錨點驗證 Panel", value: `${DATA.anchor_panel.length} 因子`, sub: "3 CQA + 4 來源鑑別 + 5 四軸效力" },
     ];
     document.getElementById("kpi-grid").innerHTML = kpis
       .map(
@@ -779,30 +780,41 @@
   }
 
   // -------------------------------------------------------------------------
-  // 7. NEW STEP 2: Neuroinflammation / OL Maturation Druggable Targets
+  // 7. STEP 2 (v2.1): 4-Axis Neuroinflammation / OL / Autophagy / Neuroprotection
   // -------------------------------------------------------------------------
+  const AUTO_MOA_ZH = {
+    Activate_to_Promote_Autophagy: "活化啟動促自噬",
+    Inhibit_Brake_to_Promote_Autophagy: "抑制煞車促自噬",
+    Lysosomal_Autophagy_Flux: "溶酶體通量增強",
+    Core_Autophagy_Machinery: "核心自噬元件",
+  };
+
   function renderNeuroSummary() {
     const all = DATA.neuro_ol_targets || [];
-    const dual = all.filter((x) => x.axis.startsWith("Dual")).length;
-    const ol = all.filter((x) => x.axis.startsWith("OL")).length;
-    const ni = all.filter((x) => x.axis.startsWith("Neuro")).length;
+    const multi3 = all.filter((x) => x.n_axes >= 3).length;
+    const ol = all.filter((x) => x.ol).length;
+    const ni = all.filter((x) => x.ni).length;
+    const auto = all.filter((x) => x.auto).length;
+    const np = all.filter((x) => x.np).length;
     const ph4 = all.filter((x) => x.tier === "Tier1_Approved_Drug").length;
-    const lic = all.filter((x) => x.lic_ligs).length;
 
     document.getElementById("neuro-summary-strip").innerHTML = [
-      { v: all.length, l: "STRING (≥0.7) × Open Targets 篩選總標的" },
-      { v: `${dual} 雙軸 / ${ol} OL / ${ni} 發炎`, l: "OL 成熟與神經發炎軸線分佈" },
-      { v: `${ph4} 個標的`, l: "具 Phase 4 核准藥物（高轉譯可成藥性）" },
-      { v: `${lic} 個標的`, l: "直接受發炎預激活 (Licensing) 配體調控" },
+      { v: `${all.length} 標的 (${ph4} Ph4)`, l: "STRING (≥0.7) × Open Targets 四軸篩選總覽" },
+      { v: `${multi3} 個全方位多軸`, l: "同時涵蓋 ≥3 條軸線之高協同核心標的" },
+      { v: `自噬 ${auto} · 保護 ${np}`, l: "促進自噬反應 (Autophagy) 與神經保護標的數" },
+      { v: `OL ${ol} · 發炎 ${ni}`, l: "OL 成熟/髓鞘修復與神經發炎/小膠質標的數" },
     ].map((c) => `<div class="ns-card"><div class="ns-val">${esc(c.v)}</div><div class="ns-lbl">${esc(c.l)}</div></div>`).join("");
   }
 
   function getFilteredNeuroTargets() {
     let rows = DATA.neuro_ol_targets || [];
-    if (state.neuroAxis === "Dual") rows = rows.filter((r) => r.axis.startsWith("Dual"));
-    else if (state.neuroAxis === "OL") rows = rows.filter((r) => r.axis.startsWith("OL") || r.axis.startsWith("Dual"));
-    else if (state.neuroAxis === "Neuro") rows = rows.filter((r) => r.axis.startsWith("Neuro") || r.axis.startsWith("Dual"));
+    if (state.neuroAxis === "MULTI3") rows = rows.filter((r) => r.n_axes >= 3);
+    else if (state.neuroAxis === "OL") rows = rows.filter((r) => r.ol);
+    else if (state.neuroAxis === "Neuro") rows = rows.filter((r) => r.ni);
+    else if (state.neuroAxis === "Auto") rows = rows.filter((r) => r.auto);
+    else if (state.neuroAxis === "NP") rows = rows.filter((r) => r.np);
 
+    if (state.neuroAutoMoa !== "ALL") rows = rows.filter((r) => r.auto_moa === state.neuroAutoMoa);
     if (state.neuroTier !== "ALL") rows = rows.filter((r) => r.tier === state.neuroTier);
     if (state.neuroSrc === "LICENSING") rows = rows.filter((r) => Boolean(r.lic_ligs));
     else if (state.neuroSrc !== "ALL") {
@@ -835,35 +847,42 @@
       ? `<tr><td colspan="8" style="text-align:center;color:#64748b;padding:22px;">無符合條件之可成藥標的</td></tr>`
       : slice
           .map((r) => {
-            const axCls = r.axis.startsWith("Dual") ? "badge-dual" : r.axis.startsWith("OL") ? "badge-ol" : "badge-ni";
-            const axLbl = r.axis.startsWith("Dual") ? "雙軸 (OL+發炎)" : r.axis.startsWith("OL") ? "OL 成熟/髓鞘" : "神經發炎/小膠質";
+            const axisBadges = [];
+            if (r.ol) axisBadges.push(`<span class="badge badge-ol">OL 成熟</span>`);
+            if (r.ni) axisBadges.push(`<span class="badge badge-ni">神經發炎</span>`);
+            if (r.auto) axisBadges.push(`<span class="badge badge-auto">促進自噬</span>`);
+            if (r.np) axisBadges.push(`<span class="badge badge-np">神經保護</span>`);
+            const autoMoaHtml = r.auto_moa && AUTO_MOA_ZH[r.auto_moa]
+              ? `<div style="margin-top:3px"><span class="badge badge-auto-moa">${AUTO_MOA_ZH[r.auto_moa]}</span></div>` : "";
             const trCls = r.tier === "Tier1_Approved_Drug" ? "badge-tier1" : r.tier === "Tier2_Clinical_Ph1to3" ? "badge-tier2" : "badge-tier3";
             const trLbl = r.tier === "Tier1_Approved_Drug" ? "Tier 1 · Ph4 核准" : r.tier === "Tier2_Clinical_Ph1to3" ? "Tier 2 · 臨床期" : "Tier 3 · 臨床前可成藥";
             const otUrl = `https://platform.opentargets.org/target/${encodeURIComponent(r.ensg)}`;
             const drugShort = r.drugs ? r.drugs.split("; ").slice(0, 3).join("; ") : "尚無臨床藥物紀錄";
-            const licHtml = r.lic_ligs ? `<div style="margin-top:3px"><span class="badge badge-ni">預激活誘導：${esc(r.lic_ligs)}</span></div>` : "";
+            const licHtml = r.lic_ligs ? `<div style="margin-top:3px"><span class="badge badge-ni">預激活：${esc(r.lic_ligs)}</span></div>` : "";
             const cnsHtml = r.cns_dis ? `<div style="font-size:11px;color:#475569;margin-top:2px">${esc(r.cns_dis.split("; ").slice(0, 2).join("; "))}</div>` : "";
-            const safeHtml = r.safety_n > 0 ? `<span class="badge badge-warn" title="${esc(r.safety)}">安全事件 ${r.safety_n}</span>` : `<span class="badge badge-soluble">無已知安全警示</span>`;
+            const safeHtml = r.safety_n > 0 ? `<span class="badge badge-warn" title="${esc(r.safety)}">安全事件 ${r.safety_n}</span>` : `<span class="badge badge-soluble">無已知警示</span>`;
+            const roleLbl = r.role === "Direct_MSC_Exosome_Cargo" ? "MSC Exosome 載體" : r.role === "Direct_MSC_Secreted_or_Shed" ? "直接分泌/脫落" : "宿主受體/效應";
+            const exoSym = r.role === "Direct_MSC_Exosome_Cargo" ? `<span class="exo-suffix">(exosome)</span>` : "";
 
             return `<tr>
               <td>
-                <a class="gene-sym" href="${otUrl}" target="_blank" rel="noopener">${esc(r.sym)} ↗</a>
-                <div style="font-size:11.3px;color:#475569;max-width:170px">${esc(r.name)}</div>
-                <span class="badge badge-cohort">${r.role === "Direct_MSC_Secreted_or_Shed" ? "直接分泌/脫落" : "宿主受體/效應"}</span>
+                <a class="gene-sym" href="${otUrl}" target="_blank" rel="noopener">${esc(r.sym)} ↗</a>${exoSym}
+                <div style="font-size:11px;color:#475569;max-width:160px">${esc(r.name)}</div>
+                <span class="badge badge-cohort">${roleLbl}</span>
               </td>
-              <td><span class="badge ${axCls}">${axLbl}</span></td>
-              <td class="mono" style="font-weight:700;color:#0f4c81;font-size:13px">${r.score.toFixed(1)}</td>
+              <td style="max-width:165px">${axisBadges.join("")}${autoMoaHtml}</td>
+              <td class="mono" style="font-weight:700;color:#0f4c81;font-size:13px">${r.score.toFixed(1)}<div style="font-size:10.5px;color:#64748b">${r.n_axes}/4 軸</div></td>
               <td><span class="badge ${trCls}">${trLbl}</span><div style="font-size:11px;color:#64748b;margin-top:3px">${esc(r.mod)}</div></td>
-              <td style="max-width:210px">
+              <td style="max-width:195px">
                 <div class="mono" style="font-weight:600">${r.phase > 0 ? `Max Ph${r.phase} (${r.n_drugs} 藥)` : "Preclinical"}</div>
-                <div style="font-size:11.2px;color:#475569;margin-top:2px">${esc(drugShort)}</div>
+                <div style="font-size:11px;color:#475569;margin-top:2px">${esc(drugShort)}</div>
               </td>
-              <td style="max-width:190px">
+              <td style="max-width:175px">
                 <span class="mono" style="font-weight:700">OT CNS: ${r.cns_score.toFixed(2)}</span> ${safeHtml}
                 ${cnsHtml}
               </td>
-              <td style="max-width:200px">
-                <div class="mono" style="font-size:11.2px">${esc(r.ligands)}</div>
+              <td style="max-width:190px">
+                <div class="mono" style="font-size:11px">${esc(r.ligands)}</div>
                 ${licHtml}
               </td>
               <td>${renderSpark6(r.src_ranks)}</td>
@@ -1040,14 +1059,15 @@
         renderNeuroTable();
       });
     });
+    document.getElementById("neuro-auto-moa").addEventListener("change", (e) => { state.neuroAutoMoa = e.target.value; state.neuroPage = 1; renderNeuroTable(); });
     document.getElementById("neuro-tier-filter").addEventListener("change", (e) => { state.neuroTier = e.target.value; state.neuroPage = 1; renderNeuroTable(); });
     document.getElementById("neuro-src-filter").addEventListener("change", (e) => { state.neuroSrc = e.target.value; state.neuroPage = 1; renderNeuroTable(); });
     document.getElementById("neuro-search").addEventListener("input", (e) => { state.neuroQuery = e.target.value; state.neuroPage = 1; renderNeuroTable(); });
     document.getElementById("neuro-export").addEventListener("click", () => {
       const rows = getFilteredNeuroTargets();
-      downloadCSV("MSC_Neuroinflammation_OL_Druggable_Targets.csv",
-        ["Target", "Ensembl_ID", "Name", "Role", "Bio_Axis", "Priority_Score", "Tractability_Tier", "Modalities", "Max_Phase", "Top_Drugs", "CNS_OT_Score", "Top_CNS_Diseases", "Safety_Events", "Upstream_MSC_Ligands", "Licensing_Induced_Ligands"],
-        rows.map((r) => [r.sym, r.ensg, r.name, r.role, r.axis, r.score, r.tier, r.mod, r.phase, r.drugs, r.cns_score, r.cns_dis, r.safety_n, r.ligands, r.lic_ligs]));
+      downloadCSV("MSC_4Axis_Neuro_OL_Autophagy_Neuroprotection_Targets.csv",
+        ["Target", "Ensembl_ID", "Name", "Role", "N_Axes", "Axes", "Autophagy_MoA", "Priority_Score", "Tractability_Tier", "Modalities", "Max_Phase", "Top_Drugs", "CNS_OT_Score", "Top_CNS_Diseases", "Safety_Events", "Upstream_MSC_Ligands", "Licensing_Induced_Ligands"],
+        rows.map((r) => [r.sym, r.ensg, r.name, r.role, r.n_axes, r.axes.join(";"), r.auto_moa, r.score, r.tier, r.mod, r.phase, r.drugs, r.cns_score, r.cns_dis, r.safety_n, r.ligands, r.lic_ligs]));
     });
 
     document.getElementById("anchor-export").addEventListener("click", () => {

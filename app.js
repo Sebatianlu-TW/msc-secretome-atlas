@@ -1,4 +1,4 @@
-/* Multi-Source Human MSC Secretome Cloud Dashboard v2.5 Engine */
+/* Multi-Source Human MSC Secretome Cloud Dashboard v2.6 Engine */
 (() => {
   const COMP_LABELS = {
     Classical_Soluble_Secreted: { zh: "純可溶性分泌", cls: "badge-soluble", color: "#059669" },
@@ -25,7 +25,9 @@
   };
 
   const SIM_DESCS = {
-    Spearman_Rank_Correlation: "研究內 Percentile Rank 豐度之 Spearman 相關係數 ρ（於兩來源共同量測到的經典分泌蛋白上計算，完全排除 DIA/DDA 深度偏差；下方括號為共同量測蛋白數）。",
+    Within_Study_Meta_Spearman: "同研究配對均值（Within-Study Meta-ρ）：只在「共享同一篇研究、同儀器、同培養條件」的組織對內部計算 Spearman ρ 再整合，徹底阻斷跨研究批次干擾；無共享研究配對（如 UC–Dental）誠實標示 N/A。",
+    Cross_Study_Only_Spearman: "純跨研究配對 ρ（Strictly Cross-Study）：強制排除所有共享研究（study A ≠ study B），對角線代表「同一組織跨不同實驗室的再現性」；與上一個同研究矩陣相減即為殘留研究共變幅度。",
+    Spearman_Rank_Correlation: "未分層混合 Rank ρ（對照用）：先跨研究平均各組織 Rank 再算 Spearman ρ，可見共享研究對（AD–PL、BM–Dental）因同研究共變而偏高。",
     Top150_HighAbundance_Jaccard: "各組織來源僅取研究內平均 Rank 前 150 名最高豐度經典分泌蛋白（|A|=|B|=150）計算 Jaccard，消除偵測深度分母失真。",
     Overlap_Coefficient: "Szymkiewicz–Simpson 重疊係數（|A∩B| / min(|A|,|B|)），衡量較小檢出集合（如 iPSC-MSC）被另一來源涵蓋的比例。",
     DDA_Only_Classical_Secreted_Jaccard: "僅納入 14 個 DDA 原始佇列（排除 3 個超高深度 Orbitrap Astral DIA 佇列）計算同平台內經典分泌 Jaccard。",
@@ -38,7 +40,7 @@
   let state = {
     scope: "secreted",
     sort: "tier",
-    simMetric: "Spearman_Rank_Correlation",
+    simMetric: "Within_Study_Meta_Spearman",
     selectedMask: 63,
     selectedPreset: "pan6",
     pairFilter: null,
@@ -146,16 +148,18 @@
     document.getElementById("cnt-all").textContent = s.total_unique_genes.toLocaleString();
     document.getElementById("meta-updated").textContent = `更新日期：${DATA.generated_at}`;
 
-    const lowTau = DATA.tau_profiles.filter((t) => t.tau < 0.25).length;
-    const highTauGreen = DATA.tau_profiles.filter((t) => t.tau >= 0.65 && t.conf === "GREEN_HIGH").length;
+    const computableTau = DATA.tau_profiles.filter((t) => t.comp);
+    const lowTau = computableTau.filter((t) => t.tau < 0.25).length;
+    const highTauGreen = computableTau.filter((t) => t.tau >= 0.65 && t.conf === "GREEN_HIGH").length;
+    const allGreen = computableTau.filter((t) => t.conf === "GREEN_HIGH").length;
 
     const kpis = [
       { label: "公開資料來源 / 佇列", value: `7 / ${s.total_cohorts}`, sub: "含完整培養條件 Metadata" },
-      { label: "經典分泌 / ECM 核心集", value: s.total_classical_secreted_or_ecm.toLocaleString(), sub: `總聯集 ${s.total_unique_genes.toLocaleString()} 基因` },
+      { label: "經典分泌 / ECM 核心集", value: s.total_classical_secreted_or_ecm.toLocaleString(), sub: `總聯集 ${s.total_unique_genes.toLocaleString()} 基因 · 可算 τ ${computableTau.length}` },
       { label: "6/6 通用核心 & 低 τ 穩定", value: `${s.pan_6of6_classical_secreted} / ${lowTau}`, sub: "210 全來源共有 · 90 低 τ (τ<0.25)" },
-      { label: "高可信組織特異 (τ ≥ 0.65)", value: `${highTauGreen} 標的`, sub: "🟢 跨研究或頭對頭複驗通過" },
-      { label: "同研究純組織變異 (R²)", value: "39–82%", sub: "跨研究平台批次佔 52.3%" },
-      { label: "發炎預激活誘導蛋白", value: `${DATA.licensed_proteins.length} 標的`, sub: "IFN-γ / TNF-α 同研究對照" },
+      { label: "高可信組織特異 (τ ≥ 0.65)", value: `${highTauGreen} 標的`, sub: `🟢 高 τ 綠燈（全量可算 τ 綠燈 ${allGreen}）` },
+      { label: "同研究純組織變異 (R²)", value: "39–82%", sub: "4/5 顯著 p=0.001 · PXD083904 不顯著" },
+      { label: "發炎預激活誘導蛋白", value: `${DATA.licensed_proteins.length} 標的`, sub: "原研究 24 個中具分泌/EV 證據者" },
     ];
     document.getElementById("kpi-grid").innerHTML = kpis
       .map(
@@ -382,6 +386,8 @@
   function renderHeatmap() {
     document.getElementById("sim-metric-desc").textContent = SIM_DESCS[state.simMetric] || "";
     const isRaw = state.simMetric === "Raw_Jaccard";
+    const isCrossOnly = state.simMetric === "Cross_Study_Only_Spearman";
+    const isWithinMeta = state.simMetric === "Within_Study_Meta_Spearman";
     const rows = isRaw ? DATA.overlap[SCOPE_TO_OVERLAP[state.scope]] || [] : DATA.similarity_v2[state.simMetric] || [];
 
     const header = `<tr><th></th>${DATA.sources.map((s) => `<th>${s.replace("-MSC", "")}</th>`).join("")}</tr>`;
@@ -392,13 +398,26 @@
             const p = r.pairs[s2];
             const val = isRaw ? p.jaccard : p.score;
             const subN = isRaw ? p.overlap : p.n_shared;
-            const alpha = i === j ? 0.12 : Math.max(0.1, Math.min(0.92, val));
-            const baseRgb = state.simMetric === "Spearman_Rank_Correlation" ? "5, 150, 105" : "15, 76, 129";
-            const bg = i === j ? "#f1f5f9" : `rgba(${baseRgb}, ${alpha.toFixed(2)})`;
-            const fg = i !== j && alpha > 0.52 ? "#ffffff" : "#0f172a";
-            return `<td><div class="hm-cell" data-i="${i}" data-j="${j}" style="background:${bg};color:${fg}" title="${r.source} vs ${s2}: ${val.toFixed(3)} (共同 n=${subN})">
+            if (val === null || val === undefined) {
+              const naLbl = i === j ? "僅單研究" : "無共享研究";
+              return `<td><div class="hm-cell hm-na" title="${r.source} vs ${s2}: ${naLbl}"><div class="hm-jacc">N/A</div><div class="hm-ov">${naLbl}</div></div></td>`;
+            }
+            const isDiagFixed = i === j && !isCrossOnly;
+            const alpha = isDiagFixed ? 0.12 : Math.max(0.12, Math.min(0.92, val));
+            const baseRgb = isWithinMeta
+              ? "5, 150, 105"
+              : isCrossOnly
+              ? "8, 145, 178"
+              : state.simMetric === "Spearman_Rank_Correlation"
+              ? "37, 99, 235"
+              : "15, 76, 129";
+            const bg = isDiagFixed ? "#f1f5f9" : `rgba(${baseRgb}, ${alpha.toFixed(2)})`;
+            const fg = !isDiagFixed && alpha > 0.52 ? "#ffffff" : "#0f172a";
+            const extraSub = isWithinMeta && i !== j ? ` · ${p.n_studies}研究` : isCrossOnly ? ` · ${p.n_pairs}對` : "";
+            const titleExtra = isWithinMeta && p.studies && p.studies.length ? `｜共享研究：${p.studies.join(", ")}` : "";
+            return `<td><div class="hm-cell" data-i="${i}" data-j="${j}" style="background:${bg};color:${fg}" title="${r.source} vs ${s2}: ${val.toFixed(3)} (共同 n=${subN}${extraSub}${titleExtra})">
               <div class="hm-jacc">${val.toFixed(2)}</div>
-              <div class="hm-ov">n=${subN}</div>
+              <div class="hm-ov">n=${subN}${extraSub}</div>
             </div></td>`;
           })
           .join("");
@@ -408,7 +427,7 @@
 
     const container = document.getElementById("jaccard-heatmap");
     container.innerHTML = `<table class="heatmap-table"><thead>${header}</thead><tbody>${body}</tbody></table>`;
-    container.querySelectorAll(".hm-cell").forEach((cell) => {
+    container.querySelectorAll(".hm-cell:not(.hm-na)").forEach((cell) => {
       cell.addEventListener("click", () => {
         state.selectedPreset = "pair";
         state.pairFilter = [Number(cell.dataset.i), Number(cell.dataset.j)];
@@ -489,54 +508,77 @@
       <div class="vp-group-box vp-good">
         <div class="vp-group-head">
           <span>✅ 情形二：在「同一個實驗室、相同儀器與培養條件」下比不同組織來源</span>
-          <span class="vp-group-tag">綠條（純組織差異）穩定高達 39–82% (p ≤ 0.005) → 通過分析門檻</span>
+          <span class="vp-group-tag">4/5 個受控設計高度顯著 (綠條 39–82%, p = 0.001)；PXD083904 因 n=7 不顯著</span>
         </div>
         ${withinRows.map(renderBar).join("")}
       </div>`;
   }
 
+  function formatLicBadge(lfc) {
+    if (lfc === null || lfc === undefined) return "-";
+    if (lfc > 10) {
+      return `<span class="lic-nd-badge" title="原研究因靜息態未檢出 (ND) 採基線填補估算 log₂FC = +${lfc.toFixed(1)}；屬無→有開關型誘導，非真實線性數千萬倍">靜息 ND → 誘導</span>`;
+    }
+    return `<span class="mono" style="color:#be123c;font-weight:600">+${lfc.toFixed(1)}</span>`;
+  }
+
   function getFilteredTauRows() {
     let rows = DATA.tau_profiles || [];
     if (state.tauHideSerum && state.tauConf !== "RED_SERUM") rows = rows.filter((r) => !r.serum_flag);
-    if (state.tauTier === "HIGH") rows = rows.filter((r) => r.tau >= 0.65);
-    else if (state.tauTier === "LOW") rows = rows.filter((r) => r.tau < 0.25);
+    if (state.tauTier === "HIGH") rows = rows.filter((r) => r.comp && r.tau >= 0.65);
+    else if (state.tauTier === "LOW") rows = rows.filter((r) => r.comp && r.tau < 0.25);
+    else if (state.tauTier === "COMPUTABLE") rows = rows.filter((r) => r.comp);
+    else if (state.tauTier === "INELIGIBLE") rows = rows.filter((r) => !r.comp);
+
     if (state.tauSource !== "ALL") rows = rows.filter((r) => r.dom === state.tauSource);
     if (state.tauConf !== "ALL") rows = rows.filter((r) => r.conf === state.tauConf);
     const q = state.tauQuery.trim().toLowerCase();
     if (q) rows = rows.filter((r) => r.g.toLowerCase().includes(q) || r.n.toLowerCase().includes(q) || r.dom.toLowerCase().includes(q) || (r.conf_reason || "").toLowerCase().includes(q));
 
-    if (state.tauTier === "HIGH") rows = [...rows].sort((a, b) => b.tau - a.tau || (b.dom_r || 0) - (a.dom_r || 0));
-    else rows = [...rows].sort((a, b) => a.tau - b.tau || b.mean_r - a.mean_r);
+    const confOrd = { GREEN_HIGH: 0, YELLOW_VERIFY: 1, RED_SERUM: 2 };
+    if (state.tauTier === "HIGH") {
+      rows = [...rows].sort((a, b) => (confOrd[a.conf] - confOrd[b.conf]) || ((b.tau ?? -1) - (a.tau ?? -1)) || ((b.dom_r || 0) - (a.dom_r || 0)));
+    } else if (state.tauTier === "INELIGIBLE") {
+      rows = [...rows].sort((a, b) => (confOrd[a.conf] - confOrd[b.conf]) || ((b.dom_r || 0) - (a.dom_r || 0)));
+    } else {
+      rows = [...rows].sort((a, b) => (confOrd[a.conf] - confOrd[b.conf]) || ((a.tau ?? 9) - (b.tau ?? 9)) || (b.mean_r - a.mean_r));
+    }
     return rows;
   }
 
   function renderTauTable() {
     const rows = getFilteredTauRows();
+    const totalAll = (DATA.tau_profiles || []).length;
+    const totalComp = (DATA.tau_profiles || []).filter((x) => x.comp).length;
+    const totalInelig = totalAll - totalComp;
     const nGreen = rows.filter((r) => r.conf === "GREEN_HIGH").length;
     const nYellow = rows.filter((r) => r.conf === "YELLOW_VERIFY").length;
+    const nRed = rows.filter((r) => r.conf === "RED_SERUM").length;
     const pageSize = 15;
     const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
     if (state.tauPage > totalPages) state.tauPage = 1;
     const slice = rows.slice((state.tauPage - 1) * pageSize, state.tauPage * pageSize);
 
-    document.getElementById("tau-subtitle").textContent = `符合條件共 ${rows.length.toLocaleString()} 個定量經典分泌蛋白（🟢 高可信 ${nGreen} · 🟡 待複驗 ${nYellow}；τ < 0.25 為泛來源穩定，τ ≥ 0.65 為組織特異）`;
+    document.getElementById("tau-subtitle").textContent = `目前條件共 ${rows.length.toLocaleString()} 個（🟢 高可信 ${nGreen} · 🟡 待複驗/未定義 ${nYellow} · 🔴 血漿/hPL ${nRed}）｜全量定量分母 ${totalAll} ＝ ${totalComp} 可計算 τ ＋ ${totalInelig} 單來源/單研究 τ 未定義`;
     const tbody = document.getElementById("tau-tbody");
     tbody.innerHTML = !slice.length
-      ? `<tr><td colspan="9" style="text-align:center;color:#64748b;padding:22px;">無符合條件之蛋白</td></tr>`
+      ? `<tr><td colspan="9" style="text-align:center;color:#64748b;padding:22px;">無符合條件之蛋白（提示：檢視「單來源/單研究」時請將可信度下拉選單切為「全部可信度」或「🟡 僅黃燈」）</td></tr>`
       : slice
           .map((r) => {
             const col = (DATA.source_profiles[r.dom] || {}).color || "#334155";
-            const tCls = r.tau < 0.25 ? "badge-soluble" : r.tau >= 0.65 ? "badge-warn" : "badge-shared";
+            const tauHtml = r.comp && r.tau !== null
+              ? `<span class="badge ${r.tau < 0.25 ? "badge-soluble" : r.tau >= 0.65 ? "badge-warn" : "badge-shared"} mono">${r.tau.toFixed(3)}</span>`
+              : `<span class="badge badge-intra" title="僅於單一來源或單一研究檢出，套用公式必為 1.000 不具定量意義">τ 未定義</span>`;
             const confMeta =
               r.conf === "GREEN_HIGH"
                 ? { cls: "badge-conf-green", dot: "#16a34a", lbl: "高可信" }
                 : r.conf === "RED_SERUM"
-                ? { cls: "badge-conf-red", dot: "#dc2626", lbl: "血清疑慮" }
-                : { cls: "badge-conf-yellow", dot: "#d97706", lbl: "待複驗" };
+                ? { cls: "badge-conf-red", dot: "#dc2626", lbl: "血漿/hPL疑慮" }
+                : { cls: "badge-conf-yellow", dot: "#d97706", lbl: r.comp ? "待複驗" : "τ未定義" };
             return `<tr>
               <td><a class="gene-sym" href="https://www.uniprot.org/uniprotkb/${esc(r.u)}" target="_blank" rel="noopener">${esc(r.g)}</a></td>
               <td>${esc(r.n || "-")}</td>
-              <td><span class="badge ${tCls} mono">${r.tau.toFixed(3)}</span></td>
+              <td>${tauHtml}</td>
               <td class="mono">${r.tau_dda !== null ? r.tau_dda.toFixed(3) : "-"}</td>
               <td><span class="badge" style="background:${col}18;color:${col}">${esc(r.dom)}</span></td>
               <td style="min-width:145px">
@@ -544,8 +586,8 @@
                 <div class="conf-sub">${esc(r.conf_reason || "")}</div>
               </td>
               <td>${renderSpark6(r.ranks)}</td>
-              <td class="mono">${r.np} / 17<div class="conf-sub">${r.n_st || 0} 篇研究</div></td>
-              <td class="mono" style="color:#be123c;font-weight:600">${r.lic !== null ? `+${r.lic.toFixed(1)}` : "-"}</td>
+              <td class="mono">${r.np} / 17<div class="conf-sub">${r.n_st || 0} 篇研究 · ${r.nq}/6 組織</div></td>
+              <td>${formatLicBadge(r.lic)}</td>
             </tr>`;
           })
           .join("");
@@ -806,20 +848,23 @@
   // -------------------------------------------------------------------------
   function renderLicensing() {
     const list = DATA.licensed_proteins || [];
-    const maxFC = Math.max(...list.map((x) => x.log2fc), 1);
     document.getElementById("licensing-chart").innerHTML = list
       .map((p) => {
         const ci = COMP_LABELS[p.compartment] || { zh: p.compartment, cls: "badge-intra" };
-        const pct = Math.max(8, (p.log2fc / maxFC) * 100);
+        const isImputedND = p.log2fc > 10;
+        const pct = isImputedND ? 100 : Math.max(12, Math.min(100, (p.log2fc / 10.0) * 100));
+        const fcHtml = isImputedND
+          ? `<span class="lic-nd-badge" title="原研究因靜息態未檢出 (ND) 採基線填補估算 log₂FC = +${p.log2fc.toFixed(1)}；屬無→有開關型誘導，不宜直接換算線性倍數">靜息 ND → 劇烈誘導 (&gt;10)</span>`
+          : `<span class="lic-fc">+${p.log2fc.toFixed(1)} log₂FC</span>`;
         const exoHtml = p.is_exosome_only ? `<span class="exo-suffix">(exosome)</span>` : "";
         const nameHtml = p.name ? `${esc(p.name)}${p.is_exosome_only ? ' <span class="exo-suffix">(exosome)</span>' : ""}` : "-";
         return `<div class="lic-card">
           <div class="lic-top">
             <span><span class="gene-sym">${esc(p.gene)}</span>${exoHtml}</span>
-            <span class="lic-fc">+${p.log2fc.toFixed(1)} log₂FC</span>
+            ${fcHtml}
           </div>
           <div class="lic-name">${nameHtml}</div>
-          <div class="comp-bar-track" style="height:6px;margin-bottom:7px"><div class="comp-bar-fill" style="width:${pct.toFixed(1)}%;background:#e11d48"></div></div>
+          <div class="comp-bar-track" style="height:6px;margin-bottom:7px"><div class="comp-bar-fill" style="width:${pct.toFixed(1)}%;background:${isImputedND ? "#9f1239" : "#e11d48"}"></div></div>
           <span class="badge ${ci.cls}">${esc(ci.zh)}</span>
           <span class="badge badge-cohort">跨 ${p.n_sources}/6 來源</span>
         </div>`;
@@ -907,6 +952,11 @@
       btn.addEventListener("click", () => {
         state.tauTier = btn.dataset.tier;
         state.tauPage = 1;
+        // Auto-switch confidence filter to ALL when clicking INELIGIBLE so users aren't greeted by an empty table!
+        if (state.tauTier === "INELIGIBLE" && state.tauConf === "GREEN_HIGH") {
+          state.tauConf = "ALL";
+          document.getElementById("tau-conf-filter").value = "ALL";
+        }
         document.querySelectorAll("#tau-tier-switcher .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
         renderTauTable();
       });
@@ -917,9 +967,9 @@
     document.getElementById("tau-search").addEventListener("input", (e) => { state.tauQuery = e.target.value; state.tauPage = 1; renderTauTable(); });
     document.getElementById("tau-export").addEventListener("click", () => {
       const rows = getFilteredTauRows();
-      downloadCSV("MSC_Secretome_Yanai_Tau_Quantitative_v2.2.csv",
-        ["Gene", "UniProt", "Protein_Name", "Tau_All", "Tau_DDA", "Dominant_Source", "Confidence_Tier", "Confidence_Reason", "Independent_Studies", "Single_Study_Caveat", "AD_Rank", "BM_Rank", "UC_Rank", "PL_Rank", "Dental_Rank", "iPSC_Rank", "Primary_Cohorts", "Licensed_log2FC"],
-        rows.map((r) => [r.g, r.u, r.n, r.tau, r.tau_dda ?? "", r.dom, r.conf_zh, r.conf_reason, r.n_st ?? 0, r.single_study, ...r.ranks, r.np, r.lic ?? ""]));
+      downloadCSV("MSC_Secretome_Yanai_Tau_Quantitative_v2.6.csv",
+        ["Gene", "UniProt", "Protein_Name", "Tau_Computable", "Tau_All", "Tau_DDA", "Dominant_Source", "Confidence_Tier", "Confidence_Reason", "Plasma_hPL_Flag", "Independent_Studies", "Sources_Quantified", "AD_Rank", "BM_Rank", "UC_Rank", "PL_Rank", "Dental_Rank", "iPSC_Rank", "Primary_Cohorts", "Licensed_log2FC_Note"],
+        rows.map((r) => [r.g, r.u, r.n, r.comp, r.tau ?? "Undefined", r.tau_dda ?? "", r.dom, r.conf_zh, r.conf_reason, r.serum_flag, r.n_st ?? 0, r.nq, ...r.ranks, r.np, r.lic === null ? "" : (r.lic > 10 ? `Resting_ND_to_Induced (imputed +${r.lic.toFixed(1)})` : r.lic)]));
     });
 
     document.getElementById("export-registry-csv").addEventListener("click", () => {
@@ -931,7 +981,7 @@
 
   async function boot() {
     try {
-      const resp = await fetch("./data/atlas_data.json?v=2.5", { cache: "no-cache" });
+      const resp = await fetch("./data/atlas_data.json?v=2.6", { cache: "no-cache" });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       DATA = await resp.json();
       renderKPIs();

@@ -84,7 +84,7 @@ a:hover { text-decoration: underline; }
 .hero-card h1 { margin: 10px 0 10px; font-size: 25px; line-height: 1.3; letter-spacing: -0.01em; }
 .hero-desc { margin: 0; max-width: 1020px; font-size: 13.8px; color: var(--text-secondary); }
 .hero-method-grid {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px;
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 16px;
 }
 @media (max-width: 1024px) { .hero-method-grid { grid-template-columns: 1fr; } }
 .hero-method-card {

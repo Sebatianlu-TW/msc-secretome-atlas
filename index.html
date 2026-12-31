@@ -168,11 +168,19 @@
         <div class="section-header compact">
           <div>
             <span class="section-kicker">SOLUBLE VS. EV DECONVOLUTION</span>
-            <h2>分泌區室與 EV 載體分佈</h2>
-            <p class="section-desc">結合 UniProtKB（Secreted / Signal / ECM）與 ExoCarta v6 + Vesiclepedia v5.1 區分可溶性因子、EV 共有與裂解背景。</p>
+            <h2>分泌區室與 EV 載體分佈（蛋白如何釋出至培養液？）</h2>
+            <p class="section-desc">
+              MSC 條件培養液（Secretome）同時包含<strong>游離可溶性分泌蛋白</strong>、<strong>外泌體／胞外囊泡（Exosome / EV）包裹載體</strong>與少量<strong>細胞裂解背景</strong>。
+              本圖比對 UniProtKB 與 ExoCarta v6 / Vesiclepedia v5.1 拆解來源：<strong>無經典分泌訊號、僅於 Exosome（ExoCarta）中偵測到的標的，於清單中統一標註 <code>(exosome)</code></strong>。
+            </p>
           </div>
         </div>
         <div id="compartment-chart" class="compartment-container"></div>
+        <div class="comp-explainer">
+          <div><strong>① 純可溶性分泌／分泌與 EV 共有：</strong>具 UniProt 經典分泌或 ECM 訊號，屬於主動分泌的細胞激素、生長因子與基質蛋白。</div>
+          <div><strong>② EV 高可信載體／EV 曾報導非典型 <code>(exosome)</code>：</strong>無典型分泌訊號（原屬胞內／膜蛋白），主要透過 <strong>Exosome / EV 囊泡包裹</strong>才被釋出並偵測到。</div>
+          <div><strong>③ 胞內／未分類背景：</strong>無分泌訊號且無 EV 紀錄，多屬培養細胞自然裂解或深度質譜背景雜訊。</div>
+        </div>
         <div class="callout-note">
           <strong>平台深度提醒：</strong>因 <code>PXD068866</code>（AD/PL）與 <code>PXD082583</code>（UC）使用高靈敏度 Orbitrap Astral DIA，
           直接比較「總檢出數」會受儀器深度影響；切換上方「<strong>僅 DDA 經典分泌</strong>」或檢視下方「<strong>同研究頭對頭定量 log₂FC</strong>」可獲得最公平的跨組織差異比較。

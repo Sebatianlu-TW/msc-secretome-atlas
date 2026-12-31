@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>人類多來源 MSC Secretome 公開蛋白質體累積圖譜 v2.6 | Multi-Source MSC Secretome Atlas</title>
+  <title>人類多來源 MSC Secretome 公開蛋白質體累積圖譜 v2.7 | Multi-Source MSC Secretome Atlas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -16,16 +16,17 @@
       <div class="brand">
         <div class="brand-badge">MSC</div>
         <div>
-          <div class="brand-title">人類多來源 MSC Secretome 蛋白質體圖譜 <span class="ver-pill">v2.6</span></div>
+          <div class="brand-title">人類多來源 MSC Secretome 蛋白質體圖譜 <span class="ver-pill">v2.7</span></div>
           <div class="brand-sub">Quantitative Multi-Source Proteomics · Study-Blocked Similarity · 999-Perm PERMANOVA · Eligible Yanai τ · Soluble vs. (exosome)</div>
         </div>
       </div>
       <nav class="nav-links">
         <a href="#overview">交集總圖</a>
+        <a href="#tissue-sources">各組織來源差異</a>
+        <a href="#provenance">資料與培養清冊</a>
         <a href="#similarity">修正相似度</a>
         <a href="#quantitative-v2">定量 τ 與變異拆解</a>
-        <a href="#tissue-sources">各組織來源</a>
-        <a href="#provenance">資料與培養清冊</a>
+        <a href="#licensing">發炎預激活</a>
       </nav>
     </div>
   </header>
@@ -35,8 +36,8 @@
     <section class="hero-card">
       <div class="hero-top">
         <div>
-          <span class="pill pill-accent">Atlas v2.6 · 多平台蛋白質體整合 + 研究分層相似度 + 999 次置換 PERMANOVA + 嚴格資格 Yanai τ</span>
-          <h1>人類 6 大組織來源 MSC Secretome 公開蛋白質體累積圖譜</h1>
+          <span class="pill pill-accent">Atlas v2.7 · 多平台蛋白質體整合 + 研究分層相似度 + 999 次置換 PERMANOVA + 嚴格資格 Yanai τ</span>
+          <h1>人類多來源 MSC Secretome 蛋白質體圖譜與不同組織來源差異</h1>
           <p class="hero-desc">
             本平台整合 <strong>7 項公開人類 MSC 分泌體蛋白質體來源</strong>（共 <strong>19 個標準化佇列</strong>，涵蓋 <strong>AD、BM、UC/WJ、PL、Dental [DPSC/SHED] 與 iPSC-MSC</strong>），
             完整揭露各來源之<strong>培養條件與 DDA / DIA 質譜技術平台</strong>，並建立「<strong>跨庫定量標準化 → 變異數拆解檢核 → 組織特異性可信度分級 → 頭對頭差異與通路解析</strong>」全流程分析框架。
@@ -167,12 +168,111 @@
       </div>
     </section>
 
-    <!-- SECTION 2: STUDY-BLOCKED & PLATFORM-CORRECTED 6x6 SIMILARITY & COMPARTMENT BREAKDOWN -->
+    <!-- SECTION 4: TISSUE SOURCE DEEP DIVES -->
+    <section id="tissue-sources" class="card section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">STEP 2 · TISSUE-ORIGIN DIFFERENCES</span>
+          <h2>各組織來源深度解析、頭對頭定量差異與公開資料溯源</h2>
+          <p class="section-desc">
+            點擊下方各組織來源卡片，檢視其核心生物學軸線、<strong>納入的公開研究與 PRIDE 專案連結（含培養條件）</strong>、同研究頭對頭定量高富集蛋白（log₂FC ≥ 1.5）與顯著通路。
+          </p>
+        </div>
+      </div>
+
+      <!-- Clear Selection Criteria & Within-Study Head-to-Head Comparison Table -->
+      <div class="criteria-panel">
+        <div class="criteria-title">本區各組織標的篩選標準與「同研究頭對頭比較組」對照說明</div>
+        <ul class="criteria-bullets">
+          <li><strong>共通前置過濾：</strong>僅納入 UniProtKB 註解之<strong>經典分泌／ECM 蛋白（807 個）</strong>以排除胞內裂解雜訊，且皆須先通過各原始研究之捐贈者再現性 QC（如 ≥2/3 或 ≥3/5 捐贈者、DIA ≥70% 樣本、<code>PXD083904</code> ≥2× DMEM 空白對照）。</li>
+          <li><strong>三種清單切換標準：</strong>
+            ① <strong>定量高富集（預設 ＆ 上方 Top 15 長條圖 ＆ 右側通路輸入集）</strong>：僅在<strong>同一研究、同質譜儀與同培養條件</strong>下進行頭對頭比較，取該組織相較其他來源之<strong>最大 log₂FC ≥ 1.5（豐度高出 ≥ 2.83 倍）</strong>由高到低排序；
+            ② <strong>僅此來源獨有</strong>：6 大組織中僅此單一來源檢出（1/6，易受 DIA 深度影響，建議搭配 ① 或上方 🟢 綠燈 τ 判讀）；
+            ③ <strong>全部經典分泌</strong>：該來源任一佇列檢出之所有經典分泌蛋白（Pan-MSC 分頁則為 6/6 全來源共有之 210 個蛋白，依原始佇列檢出數由高到低排序）。
+          </li>
+        </ul>
+        <table class="criteria-table">
+          <thead>
+            <tr>
+              <th style="width:150px">組織來源</th>
+              <th>納入計算最大頭對頭 log₂FC（≥ 1.5）之同研究比較組</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>AD-MSC</strong></td><td><code>Shin 2021</code> (AD vs. 其他)、<code>Hodgson-Garms 2025</code> (AD vs. 其他)、<code>PXD068866</code> (AD vs. PL) 三者取最大值</td></tr>
+            <tr><td><strong>BM-MSC</strong></td><td><code>Shin 2021</code> (BM vs. 其他)、<code>Hodgson-Garms 2025</code> (BM vs. 其他) 取最大值</td></tr>
+            <tr><td><strong>UC-MSC</strong></td><td><code>Shin 2021</code> (WJ vs. 其他)、<code>Hodgson-Garms 2025</code> (UC vs. 其他) 取最大值</td></tr>
+            <tr><td><strong>PL-MSC</strong></td><td><code>Shin 2021</code> (PL vs. 其他)、<code>PXD068866</code> (PL vs. AD) 取最大值</td></tr>
+            <tr><td><strong>Dental-MSC</strong></td><td><code>PXD083904</code> (DPSC vs. BM)、<code>PXD083904</code> (SHED vs. BM) 取最大值（另單獨繪製 DPSC vs. SHED 之 |log₂FC| ≥ 1.5 雙向對照圖）</td></tr>
+            <tr><td><strong>iPSC-MSC</strong></td><td><code>Hodgson-Garms 2025</code> (iPSC vs. BM / UC / AD)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="source-tabs" id="source-tabs"></div>
+      <div id="source-detail-panel" class="source-detail"></div>
+    </section>
+
+    <!-- SECTION 8: FULL DATA PROVENANCE & CULTURE METADATA REGISTRY -->
+    <section id="provenance" class="card section-block">
+      <div class="section-header">
+        <div>
+          <span class="section-kicker">STEP 3 · DATA SOURCES &amp; CULTURE METADATA REGISTRY (V2)</span>
+          <h2>公開資料來源完整清冊（含培養條件 Metadata 與資料庫溯源）</h2>
+          <p class="section-desc">
+            完整紀錄 19 個標準化佇列之 DOI / PRIDE 編號、質譜平台、樣本規模，並補齊 <strong>Passage、Serum-Free 收集時數、基礎培養基、氧濃度、2D/3D、濃縮方式與刺激條件</strong> 等關鍵混雜因子。
+          </p>
+        </div>
+        <button id="export-registry-csv" class="btn-outline">匯出完整清冊 CSV</button>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>佇列代號</th>
+              <th>研究來源 (年份)</th>
+              <th>DOI / PRIDE</th>
+              <th>組織來源</th>
+              <th>質譜平台</th>
+              <th>樣本規模</th>
+              <th>Passage</th>
+              <th>SF 時數</th>
+              <th>培養基與濃縮 / 氧濃度</th>
+              <th>刺激條件</th>
+              <th>基因數</th>
+            </tr>
+          </thead>
+          <tbody id="registry-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="ref-db-grid">
+        <div class="ref-db-card">
+          <div class="ref-db-title">UniProtKB Human Reviewed</div>
+          <div class="ref-db-desc">20,188 官方 HGNC 符號與 20,844 同義詞；提供 Secreted、Signal peptide、ECM 與 Transmembrane 註解。</div>
+        </div>
+        <div class="ref-db-card">
+          <div class="ref-db-title">ExoCarta v6 &amp; Vesiclepedia v5.1</div>
+          <div class="ref-db-desc">ExoCarta (8,110 基因 / 20 MSC 研究) 與 Vesiclepedia (13,812 基因 / 76 MSC 研究)，精準標註 <code>(exosome)</code> 囊泡載體。</div>
+        </div>
+        <div class="ref-db-card">
+          <div class="ref-db-title">PRIDE Archive (EMBL-EBI)</div>
+          <div class="ref-db-desc">納入最新原始定量專案 <code>PXD083904</code>（DDA）、<code>PXD082583</code>（Astral DIA）與 <code>PXD068866</code>（144 樣本 Astral DIA）。</div>
+        </div>
+        <div class="ref-db-card">
+          <div class="ref-db-title">Enrichr &amp; g:Profiler</div>
+          <div class="ref-db-desc">針對 Pan-MSC 核心與各組織頭對頭高富集蛋白執行 MSigDB Hallmark、KEGG、GO BP 與 Reactome 通路富集分析（FDR ≤ 0.05）。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: STUDY-BLOCKED & PLATFORM-CORRECTED 6x6 SIMILARITY & COMPARTMENT BREAKDOWN -->
     <section id="similarity" class="two-col-grid section-block">
       <div class="card">
         <div class="section-header compact">
           <div>
-            <span class="section-kicker">STUDY-BLOCKED &amp; PLATFORM-CORRECTED SIMILARITY (V2.6)</span>
+            <span class="section-kicker">STEP 4 · STUDY-BLOCKED SIMILARITY &amp; EV</span>
             <h2>6×6 組織來源相似度熱圖（區分「同研究配對」vs.「純跨研究配對」）</h2>
             <p class="section-desc" id="sim-metric-desc">
               預設採用<strong>同研究配對均值（Within-Study Meta-ρ）</strong>：只在共享同一篇研究的組織對內部計算 Spearman ρ 再取均值（無共享研究配對誠實標示 N/A）；可一鍵切換<strong>純跨研究 ρ（零共享研究）</strong>，直接量化殘留研究共變幅度。
@@ -222,7 +322,7 @@
     <section id="quantitative-v2" class="card section-block">
       <div class="section-header">
         <div>
-          <span class="section-kicker">DATA RELIABILITY &amp; QUANTITATIVE SPECIFICITY</span>
+          <span class="section-kicker">STEP 5 · VARIANCE PARTITIONING &amp; YANAI TAU</span>
           <h2>數據可信度檢核（變異來源拆解）與各組織定量高低排名（Yanai τ）</h2>
           <p class="section-desc">
             這區用白話回答兩個最關鍵的問題：<strong>① 我們看到不同 MSC 分泌體長得不一樣，到底幾成是真的「組織不同」、幾成其實是「不同實驗室／儀器」造成的？</strong>
@@ -339,56 +439,11 @@
       </div>
     </section>
 
-    <!-- SECTION 4: TISSUE SOURCE DEEP DIVES -->
-    <section id="tissue-sources" class="card section-block">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">TISSUE-ORIGIN DEEP DIVE</span>
-          <h2>各組織來源深度解析、頭對頭定量差異與公開資料溯源</h2>
-          <p class="section-desc">
-            點擊下方各組織來源卡片，檢視其核心生物學軸線、<strong>納入的公開研究與 PRIDE 專案連結（含培養條件）</strong>、同研究頭對頭定量高富集蛋白（log₂FC ≥ 1.5）與顯著通路。
-          </p>
-        </div>
-      </div>
-
-      <!-- Clear Selection Criteria & Within-Study Head-to-Head Comparison Table -->
-      <div class="criteria-panel">
-        <div class="criteria-title">本區各組織標的篩選標準與「同研究頭對頭比較組」對照說明</div>
-        <ul class="criteria-bullets">
-          <li><strong>共通前置過濾：</strong>僅納入 UniProtKB 註解之<strong>經典分泌／ECM 蛋白（807 個）</strong>以排除胞內裂解雜訊，且皆須先通過各原始研究之捐贈者再現性 QC（如 ≥2/3 或 ≥3/5 捐贈者、DIA ≥70% 樣本、<code>PXD083904</code> ≥2× DMEM 空白對照）。</li>
-          <li><strong>三種清單切換標準：</strong>
-            ① <strong>定量高富集（預設 ＆ 上方 Top 15 長條圖 ＆ 右側通路輸入集）</strong>：僅在<strong>同一研究、同質譜儀與同培養條件</strong>下進行頭對頭比較，取該組織相較其他來源之<strong>最大 log₂FC ≥ 1.5（豐度高出 ≥ 2.83 倍）</strong>由高到低排序；
-            ② <strong>僅此來源獨有</strong>：6 大組織中僅此單一來源檢出（1/6，易受 DIA 深度影響，建議搭配 ① 或上方 🟢 綠燈 τ 判讀）；
-            ③ <strong>全部經典分泌</strong>：該來源任一佇列檢出之所有經典分泌蛋白（Pan-MSC 分頁則為 6/6 全來源共有之 210 個蛋白，依原始佇列檢出數由高到低排序）。
-          </li>
-        </ul>
-        <table class="criteria-table">
-          <thead>
-            <tr>
-              <th style="width:150px">組織來源</th>
-              <th>納入計算最大頭對頭 log₂FC（≥ 1.5）之同研究比較組</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td><strong>AD-MSC</strong></td><td><code>Shin 2021</code> (AD vs. 其他)、<code>Hodgson-Garms 2025</code> (AD vs. 其他)、<code>PXD068866</code> (AD vs. PL) 三者取最大值</td></tr>
-            <tr><td><strong>BM-MSC</strong></td><td><code>Shin 2021</code> (BM vs. 其他)、<code>Hodgson-Garms 2025</code> (BM vs. 其他) 取最大值</td></tr>
-            <tr><td><strong>UC-MSC</strong></td><td><code>Shin 2021</code> (WJ vs. 其他)、<code>Hodgson-Garms 2025</code> (UC vs. 其他) 取最大值</td></tr>
-            <tr><td><strong>PL-MSC</strong></td><td><code>Shin 2021</code> (PL vs. 其他)、<code>PXD068866</code> (PL vs. AD) 取最大值</td></tr>
-            <tr><td><strong>Dental-MSC</strong></td><td><code>PXD083904</code> (DPSC vs. BM)、<code>PXD083904</code> (SHED vs. BM) 取最大值（另單獨繪製 DPSC vs. SHED 之 |log₂FC| ≥ 1.5 雙向對照圖）</td></tr>
-            <tr><td><strong>iPSC-MSC</strong></td><td><code>Hodgson-Garms 2025</code> (iPSC vs. BM / UC / AD)</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="source-tabs" id="source-tabs"></div>
-      <div id="source-detail-panel" class="source-detail"></div>
-    </section>
-
     <!-- SECTION 5: INFLAMMATORY LICENSING -->
     <section id="licensing" class="card section-block">
       <div class="section-header">
         <div>
-          <span class="section-kicker">WITHIN-STUDY CONTROLLED STATE SHIFT</span>
+          <span class="section-kicker">STEP 6 · INFLAMMATORY LICENSING SHIFT</span>
           <h2>IFN-γ / TNF-α 發炎預激活（Inflammatory Licensing）全局誘導特徵</h2>
           <p class="section-desc">
             資料來源：<strong>Hodgson-Garms et al. (2025, <em>npj Regen Med</em>, <a href="https://doi.org/10.1038/s41536-024-00382-y" target="_blank" rel="noopener">10.1038/s41536-024-00382-y</a> / <a href="https://www.ebi.ac.uk/pride/archive/projects/PXD055113" target="_blank" rel="noopener">PXD055113</a>)</strong>。
@@ -399,65 +454,11 @@
       </div>
       <div id="licensing-chart" class="licensing-grid"></div>
     </section>
-
-    <!-- SECTION 8: FULL DATA PROVENANCE & CULTURE METADATA REGISTRY -->
-    <section id="provenance" class="card section-block">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">DATA PROVENANCE &amp; CULTURE METADATA REGISTRY (V2)</span>
-          <h2>公開資料來源完整清冊（含培養條件 Metadata 與資料庫溯源）</h2>
-          <p class="section-desc">
-            完整紀錄 19 個標準化佇列之 DOI / PRIDE 編號、質譜平台、樣本規模，並補齊 <strong>Passage、Serum-Free 收集時數、基礎培養基、氧濃度、2D/3D、濃縮方式與刺激條件</strong> 等關鍵混雜因子。
-          </p>
-        </div>
-        <button id="export-registry-csv" class="btn-outline">匯出完整清冊 CSV</button>
-      </div>
-
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>佇列代號</th>
-              <th>研究來源 (年份)</th>
-              <th>DOI / PRIDE</th>
-              <th>組織來源</th>
-              <th>質譜平台</th>
-              <th>樣本規模</th>
-              <th>Passage</th>
-              <th>SF 時數</th>
-              <th>培養基與濃縮 / 氧濃度</th>
-              <th>刺激條件</th>
-              <th>基因數</th>
-            </tr>
-          </thead>
-          <tbody id="registry-tbody"></tbody>
-        </table>
-      </div>
-
-      <div class="ref-db-grid">
-        <div class="ref-db-card">
-          <div class="ref-db-title">UniProtKB Human Reviewed</div>
-          <div class="ref-db-desc">20,188 官方 HGNC 符號與 20,844 同義詞；提供 Secreted、Signal peptide、ECM 與 Transmembrane 註解。</div>
-        </div>
-        <div class="ref-db-card">
-          <div class="ref-db-title">ExoCarta v6 &amp; Vesiclepedia v5.1</div>
-          <div class="ref-db-desc">ExoCarta (8,110 基因 / 20 MSC 研究) 與 Vesiclepedia (13,812 基因 / 76 MSC 研究)，精準標註 <code>(exosome)</code> 囊泡載體。</div>
-        </div>
-        <div class="ref-db-card">
-          <div class="ref-db-title">PRIDE Archive (EMBL-EBI)</div>
-          <div class="ref-db-desc">納入最新原始定量專案 <code>PXD083904</code>（DDA）、<code>PXD082583</code>（Astral DIA）與 <code>PXD068866</code>（144 樣本 Astral DIA）。</div>
-        </div>
-        <div class="ref-db-card">
-          <div class="ref-db-title">Enrichr &amp; g:Profiler</div>
-          <div class="ref-db-desc">針對 Pan-MSC 核心與各組織頭對頭高富集蛋白執行 MSigDB Hallmark、KEGG、GO BP 與 Reactome 通路富集分析（FDR ≤ 0.05）。</div>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer class="footer">
     <div class="container footer-inner">
-      <span>人類多來源 MSC Secretome 公開蛋白質體累積圖譜 v2.6 · Quantitative Multi-Source Atlas</span>
+      <span>人類多來源 MSC Secretome 公開蛋白質體累積圖譜 v2.7 · Quantitative Multi-Source Atlas</span>
       <span>包含：互動交集圖 · 研究分層相似度 · 999 次置換 PERMANOVA · 嚴格資格 Yanai τ 三色燈號 · 各組織頭對頭差異與通路</span>
     </div>
   </footer>

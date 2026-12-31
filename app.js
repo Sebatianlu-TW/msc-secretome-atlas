@@ -309,7 +309,14 @@
     if (q) {
       list = list.filter((g) => {
         const cohortsStr = g.c.map((i) => DATA.cohort_ids[i]).join(" ").toLowerCase();
-        return g.g.toLowerCase().includes(q) || g.n.toLowerCase().includes(q) || g.u.toLowerCase().includes(q) || cohortsStr.includes(q);
+        const exoStr = g.xo === 1 ? "exosome (exosome)" : "";
+        return (
+          g.g.toLowerCase().includes(q) ||
+          g.n.toLowerCase().includes(q) ||
+          g.u.toLowerCase().includes(q) ||
+          cohortsStr.includes(q) ||
+          exoStr.includes(q)
+        );
       });
     }
     list.sort((a, b) => b.np - a.np || (b.em + b.vm) - (a.em + a.vm) || a.g.localeCompare(b.g));
@@ -354,11 +361,13 @@
             .map((idx) => `<span class="badge badge-cohort">${esc(DATA.cohort_ids[idx])}</span>`)
             .join("");
           const upLink = g.u ? `<a class="mono" href="https://www.uniprot.org/uniprotkb/${esc(g.u)}" target="_blank" rel="noopener">${esc(g.u)}</a>` : "-";
+          const exoTagHtml = g.xo === 1 ? `<span class="exo-suffix">(exosome)</span>` : "";
+          const protLabel = g.n ? `${esc(g.n)}${g.xo === 1 ? ' <span class="exo-suffix">(exosome)</span>' : ""}` : "-";
           return `
             <tr>
-              <td><span class="gene-sym">${esc(g.g)}</span>${g.ecm ? ' <span class="badge badge-soluble">ECM</span>' : ""}</td>
+              <td><span class="gene-sym">${esc(g.g)}</span>${exoTagHtml}${g.ecm ? ' <span class="badge badge-soluble">ECM</span>' : ""}</td>
               <td>${upLink}</td>
-              <td>${esc(g.n || "-")}</td>
+              <td>${protLabel}</td>
               <td>${srcs}</td>
               <td class="mono">${g.np} / 17</td>
               <td><span class="badge ${ci.cls}">${esc(ci.zh)}</span></td>
@@ -911,13 +920,15 @@
       .map((p) => {
         const ci = COMP_LABELS[p.compartment] || { zh: p.compartment, cls: "badge-intra" };
         const pct = Math.max(8, (p.log2fc / maxFC) * 100);
+        const exoHtml = p.is_exosome_only ? `<span class="exo-suffix">(exosome)</span>` : "";
+        const nameHtml = p.name ? `${esc(p.name)}${p.is_exosome_only ? ' <span class="exo-suffix">(exosome)</span>' : ""}` : "-";
         return `
           <div class="lic-card">
             <div class="lic-top">
-              <span class="gene-sym">${esc(p.gene)}</span>
+              <span><span class="gene-sym">${esc(p.gene)}</span>${exoHtml}</span>
               <span class="lic-fc">+${p.log2fc.toFixed(1)} log₂FC</span>
             </div>
-            <div class="lic-name">${esc(p.name || "-")}</div>
+            <div class="lic-name">${nameHtml}</div>
             <div class="comp-bar-track" style="height:6px;margin-bottom:7px">
               <div class="comp-bar-fill" style="width:${pct.toFixed(1)}%;background:#e11d48"></div>
             </div>
@@ -1000,14 +1011,16 @@
       const list = getFilteredExplorerGenes();
       downloadCSV(
         `MSC_Secretome_Intersection_${state.scope}_${state.selectedPreset}.csv`,
-        ["Gene_Symbol", "UniProt", "Protein_Name", "Sources", "Primary_Cohorts", "Compartment", "ExoCarta_MSC", "Vesiclepedia_MSC", "Detected_Cohorts"],
+        ["Gene_Symbol", "UniProt", "Protein_Name", "Exosome_Only_Cargo", "Sources", "Primary_Cohorts", "Compartment", "ExoCarta_Total", "ExoCarta_MSC", "Vesiclepedia_MSC", "Detected_Cohorts"],
         list.map((g) => [
-          g.g,
+          g.xo === 1 ? `${g.g} (exosome)` : g.g,
           g.u,
-          g.n,
+          g.xo === 1 && g.n ? `${g.n} (exosome)` : g.n,
+          g.xo === 1 ? "TRUE" : "FALSE",
           maskToSources(g.activeMask).join(";"),
           g.np,
           g.cp,
+          g.ex ?? 0,
           g.em,
           g.vm,
           g.c.map((i) => DATA.cohort_ids[i]).join(";"),

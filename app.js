@@ -1,4 +1,4 @@
-/* Multi-Source Human MSC Secretome Cloud Dashboard v2.4 Engine */
+/* Multi-Source Human MSC Secretome Cloud Dashboard v2.5 Engine */
 (() => {
   const COMP_LABELS = {
     Classical_Soluble_Secreted: { zh: "純可溶性分泌", cls: "badge-soluble", color: "#059669" },
@@ -47,7 +47,7 @@
     explorerPage: 1,
     tauTier: "HIGH",
     tauSource: "ALL",
-    tauConf: "ALL",
+    tauConf: "GREEN_HIGH",
     tauHideSerum: true,
     tauQuery: "",
     tauPage: 1,
@@ -445,37 +445,54 @@
   // -------------------------------------------------------------------------
   function renderVariancePartitioning() {
     const rows = DATA.variance_partitioning || [];
-    document.getElementById("variance-partition-chart").innerHTML = rows
-      .map((vp) => {
-        const b = vp.breakdown;
-        const segs = [];
-        if (b.Tissue_Origin_Unique_pct > 0) segs.push({ lbl: `組織 ${b.Tissue_Origin_Unique_pct}%`, pct: b.Tissue_Origin_Unique_pct, col: "#059669" });
-        if ((b.Priming_Unique_pct || 0) > 0) segs.push({ lbl: `刺激 ${b.Priming_Unique_pct}%`, pct: b.Priming_Unique_pct, col: "#e11d48" });
-        if ((b.Study_Platform_Unique_pct || 0) > 0) segs.push({ lbl: `平台/研究 ${b.Study_Platform_Unique_pct}%`, pct: b.Study_Platform_Unique_pct, col: "#64748b" });
-        if ((b.Shared_Confounded_pct || 0) > 0) segs.push({ lbl: `混雜 ${b.Shared_Confounded_pct}%`, pct: b.Shared_Confounded_pct, col: "#f59e0b" });
-        if ((b.Residual_Donor_pct || 0) > 0) segs.push({ lbl: `殘差 ${b.Residual_Donor_pct}%`, pct: b.Residual_Donor_pct, col: "#94a3b8" });
+    const crossRows = rows.filter((r) => r.scope.startsWith("Cross_Study"));
+    const withinRows = rows.filter((r) => !r.scope.startsWith("Cross_Study"));
 
-        const pParts = [];
-        if (b.p_tissue !== undefined) pParts.push(`p(組織)=${b.p_tissue}`);
-        if (b.p_priming !== undefined) pParts.push(`p(刺激)=${b.p_priming}`);
-        if (b.p_study !== undefined) pParts.push(`p(研究)=${b.p_study}`);
+    const renderBar = (vp) => {
+      const b = vp.breakdown;
+      const segs = [];
+      if (b.Tissue_Origin_Unique_pct > 0) segs.push({ lbl: `組織來源 ${b.Tissue_Origin_Unique_pct}%`, pct: b.Tissue_Origin_Unique_pct, col: "#059669" });
+      if ((b.Priming_Unique_pct || 0) > 0) segs.push({ lbl: `發炎刺激 ${b.Priming_Unique_pct}%`, pct: b.Priming_Unique_pct, col: "#e11d48" });
+      if ((b.Study_Platform_Unique_pct || 0) > 0) segs.push({ lbl: `實驗室/儀器 ${b.Study_Platform_Unique_pct}%`, pct: b.Study_Platform_Unique_pct, col: "#64748b" });
+      if ((b.Shared_Confounded_pct || 0) > 0) segs.push({ lbl: `兩者混雜 ${b.Shared_Confounded_pct}%`, pct: b.Shared_Confounded_pct, col: "#f59e0b" });
+      if ((b.Residual_Donor_pct || 0) > 0) segs.push({ lbl: `個體差/殘差 ${b.Residual_Donor_pct}%`, pct: b.Residual_Donor_pct, col: "#94a3b8" });
 
-        return `<div class="vp-row">
-          <div class="vp-head">
-            <span class="vp-title">${esc(vp.title_zh)}</span>
-            <span class="vp-meta">n=${vp.n_samples} 樣本 · ${vp.n_features} 經典分泌基因 · ${pParts.join(" · ")}</span>
-          </div>
-          <div class="vp-stack">
-            ${segs
-              .map(
-                (s) => `<div class="vp-seg" style="width:${s.pct}%;background:${s.col}" title="${esc(s.lbl)}">${s.pct >= 7 ? esc(s.lbl) : ""}</div>`
-              )
-              .join("")}
-          </div>
-          <div class="vp-note">${esc(vp.note)}</div>
-        </div>`;
-      })
-      .join("");
+      const pParts = [];
+      if (b.p_tissue !== undefined) pParts.push(`組織 p=${b.p_tissue}`);
+      if (b.p_priming !== undefined) pParts.push(`刺激 p=${b.p_priming}`);
+      if (b.p_study !== undefined) pParts.push(`實驗室 p=${b.p_study}`);
+
+      return `<div class="vp-row">
+        <div class="vp-head">
+          <span class="vp-title">${esc(vp.title_zh)}</span>
+          <span class="vp-meta">n=${vp.n_samples} 樣本 · ${vp.n_features} 分泌蛋白 · ${pParts.join(" · ")}</span>
+        </div>
+        <div class="vp-stack">
+          ${segs
+            .map(
+              (s) => `<div class="vp-seg" style="width:${s.pct}%;background:${s.col}" title="${esc(s.lbl)}">${s.pct >= 8 ? esc(s.lbl) : ""}</div>`
+            )
+            .join("")}
+        </div>
+        <div class="vp-note">${esc(vp.note)}</div>
+      </div>`;
+    };
+
+    document.getElementById("variance-partition-chart").innerHTML = `
+      <div class="vp-group-box vp-warn">
+        <div class="vp-group-head">
+          <span>⚠️ 情形一：把不同實驗室的公開研究直接混在一起比</span>
+          <span class="vp-group-tag">灰條（實驗室／儀器／培養批次）佔 52–55% → 跨研究需加燈號防呆</span>
+        </div>
+        ${crossRows.map(renderBar).join("")}
+      </div>
+      <div class="vp-group-box vp-good">
+        <div class="vp-group-head">
+          <span>✅ 情形二：在「同一個實驗室、相同儀器與培養條件」下比不同組織來源</span>
+          <span class="vp-group-tag">綠條（純組織差異）穩定高達 39–82% (p ≤ 0.005) → 通過分析門檻</span>
+        </div>
+        ${withinRows.map(renderBar).join("")}
+      </div>`;
   }
 
   function getFilteredTauRows() {
@@ -914,7 +931,7 @@
 
   async function boot() {
     try {
-      const resp = await fetch("./data/atlas_data.json?v=2.4", { cache: "no-cache" });
+      const resp = await fetch("./data/atlas_data.json?v=2.5", { cache: "no-cache" });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       DATA = await resp.json();
       renderKPIs();

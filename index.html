@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>人類多來源 MSC Secretome 公開蛋白質體累積圖譜 v2.2 | Multi-Source MSC Secretome Atlas</title>
+  <title>人類多來源 MSC Secretome 公開蛋白質體累積圖譜 v2.3 | Multi-Source MSC Secretome Atlas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2.2" />
+  <link rel="stylesheet" href="./styles.css?v=2.3" />
 </head>
 <body>
   <!-- Sticky Top Navigation -->
@@ -16,7 +16,7 @@
       <div class="brand">
         <div class="brand-badge">MSC</div>
         <div>
-          <div class="brand-title">人類多來源 MSC Secretome 蛋白質體圖譜 <span class="ver-pill">v2.2</span></div>
+          <div class="brand-title">人類多來源 MSC Secretome 蛋白質體圖譜 <span class="ver-pill">v2.3</span></div>
           <div class="brand-sub">Quantitative Atlas · Neuroinflammation · OL Maturation · Autophagy · Neuroprotection</div>
         </div>
       </div>
@@ -26,7 +26,6 @@
         <a href="#quantitative-v2">定量 τ 與變異拆解</a>
         <a href="#tissue-sources">各組織來源</a>
         <a href="#neuro-ol-targets">四軸可成藥標的</a>
-        <a href="#anchor-panel">12 因子驗證 Panel</a>
         <a href="#provenance">資料與培養清冊</a>
       </nav>
     </div>
@@ -37,7 +36,7 @@
     <section class="hero-card">
       <div class="hero-top">
         <div>
-          <span class="pill pill-accent">Atlas v2.2 · 多平台蛋白質體整合 + Percentile Rank / PERMANOVA / Yanai τ 可信度燈號 + 四軸神經可成藥標的</span>
+          <span class="pill pill-accent">Atlas v2.3 · 多平台蛋白質體整合 + Percentile Rank / PERMANOVA / Yanai τ 可信度燈號 + 四軸神經可成藥標的</span>
           <h1>人類 6 大組織來源 MSC Secretome 累積圖譜與四軸神經可成藥標的儀表板</h1>
           <p class="hero-desc">
             本平台整合 <strong>7 項公開人類 MSC 分泌體蛋白質體來源</strong>（共 <strong>19 個標準化佇列</strong>，涵蓋 <strong>AD、BM、UC/WJ、PL、Dental [DPSC/SHED] 與 iPSC-MSC</strong>），
@@ -73,7 +72,7 @@
           <ul class="hero-method-list">
             <li><strong>① 種子配體精選與 STRING 網路映射</strong>：自本圖譜篩出 <strong>137 個</strong>神經／自噬／免疫／保護相關 MSC 分泌蛋白與 Exosome 載體，透過 <strong>STRING v12（人類 9606，高可信互動分數 ≥ 0.700）</strong>外推其宿主細胞膜受體與下游效應蛋白。</li>
             <li><strong>② QuickGO 本體與藥理方向四軸歸類</strong>：依 <strong>QuickGO GO Term</strong> 與通路規則歸類至：<strong>OL 成熟／髓鞘化</strong>（<code>GO:0048709/0042552</code>）、<strong>神經發炎／小膠質</strong>（<code>GO:0150076/0001774</code>）、<strong>促進自噬反應</strong>（<code>GO:0010508/0016239</code>，明確細分活化啟動、抑制煞車、溶酶體通量增強與核心元件）、<strong>神經保護</strong>（<code>GO:0043524</code> 抗神經元凋亡與神經營養／抗氧化路徑）。</li>
-            <li><strong>③ Open Targets 可成藥性排序與 12 因子 Panel</strong>：即時串接 <strong>Open Targets Platform</strong> 取得 Tractability（SM/抗體/PROTAC）、Phase I–IV 臨床藥物、CNS 疾病分數與安全警示，綜合排序 <strong>239 個四軸可成藥標的</strong>（含 16 個 ≥3 軸全方位核心）並收斂出 <strong>12 因子濕實驗驗證 Panel</strong>。</li>
+            <li><strong>③ Open Targets 可成藥性排序</strong>：即時串接 <strong>Open Targets Platform</strong> 取得 Tractability（SM/抗體/PROTAC）、Phase I–IV 臨床藥物、CNS 疾病分數與安全警示，綜合排序 <strong>239 個四軸可成藥標的</strong>（含 16 個跨 ≥3 軸全方位協同核心）。</li>
           </ul>
         </div>
       </div>
@@ -409,23 +408,7 @@
       </div>
     </section>
 
-    <!-- SECTION 6: 12-FACTOR MINIMAL ANCHOR VALIDATION PANEL -->
-    <section id="anchor-panel" class="card section-block">
-      <div class="section-header">
-        <div>
-          <span class="section-kicker">WET-LAB BRIDGE · MINIMAL ANCHOR PANEL</span>
-          <h2>12 因子最小黃金錨點驗證清單（Olink / ELISA 濕實驗對接建議）</h2>
-          <p class="section-desc">
-            公開蛋白質體整合屬假說生成（hypothesis-generating）；為將內部自製 MSC 條件培養液精準錨定進本公開圖譜座標系，
-            依定量 Rank、Yanai τ 與四軸 MoA 篩選出 <strong>12 個高代表性、市售 ELISA / Olink 易取得之最小驗證 Panel</strong>（3 個泛來源內控 CQA + 4 個組織來源鑑別標記 + 5 個涵蓋神經發炎／OL 成熟／促進自噬／神經保護之效力指標）。
-          </p>
-        </div>
-        <button id="anchor-export" class="btn-outline">匯出 12 因子 Panel CSV</button>
-      </div>
-      <div id="anchor-panel-grid" class="anchor-grid"></div>
-    </section>
-
-    <!-- SECTION 7: INFLAMMATORY LICENSING -->
+    <!-- SECTION 6: INFLAMMATORY LICENSING -->
     <section id="licensing" class="card section-block">
       <div class="section-header">
         <div>
@@ -497,11 +480,11 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <span>人類多來源 MSC Secretome 公開蛋白質體累積圖譜 v2.2 · Quantitative Multi-Source Atlas</span>
-      <span>包含：平台校正相似度 · PERMANOVA 變異拆解 · Yanai τ 三色可信度燈號 · 四軸神經可成藥標的（OL / 發炎 / 促自噬 / 神經保護） · 12 因子錨點驗證</span>
+      <span>人類多來源 MSC Secretome 公開蛋白質體累積圖譜 v2.3 · Quantitative Multi-Source Atlas</span>
+      <span>包含：平台校正相似度 · PERMANOVA 變異拆解 · Yanai τ 三色可信度燈號 · 四軸神經可成藥標的（OL / 發炎 / 促自噬 / 神經保護）</span>
     </div>
   </footer>
 
-  <script src="./app.js?v=2.2"></script>
+  <script src="./app.js?v=2.3"></script>
 </body>
 </html>

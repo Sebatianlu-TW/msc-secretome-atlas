@@ -1,4 +1,4 @@
-/* Multi-Source Human MSC Secretome Cloud Dashboard v2.2 Engine */
+/* Multi-Source Human MSC Secretome Cloud Dashboard v2.3 Engine */
 (() => {
   const COMP_LABELS = {
     Classical_Soluble_Secreted: { zh: "純可溶性分泌", cls: "badge-soluble", color: "#059669" },
@@ -153,6 +153,7 @@
     document.getElementById("meta-updated").textContent = `更新日期：${DATA.generated_at}`;
 
     const ph4Neuro = DATA.neuro_ol_targets.filter((t) => t.tier === "Tier1_Approved_Drug").length;
+    const multi3Neuro = DATA.neuro_ol_targets.filter((t) => t.n_axes >= 3).length;
     const lowTau = DATA.tau_profiles.filter((t) => t.tau < 0.25).length;
 
     const kpis = [
@@ -161,7 +162,7 @@
       { label: "6/6 通用核心 & 低 τ 穩定", value: `${s.pan_6of6_classical_secreted} / ${lowTau}`, sub: "210 全來源共有 · 90 低 τ (τ<0.25)" },
       { label: "同研究純組織變異 (R²)", value: "39–82%", sub: "跨研究平台批次佔 52.3%" },
       { label: "四軸神經可成藥標的", value: DATA.neuro_ol_targets.length.toLocaleString(), sub: `其中 ${ph4Neuro} 個具 Phase 4 核准藥物` },
-      { label: "濕實驗錨點驗證 Panel", value: `${DATA.anchor_panel.length} 因子`, sub: "3 CQA + 4 來源鑑別 + 5 四軸效力" },
+      { label: "全方位多軸核心 (≥3 軸)", value: `${multi3Neuro} 標的`, sub: "自噬 71 · 保護 99 · OL 82 · 發炎 80" },
     ];
     document.getElementById("kpi-grid").innerHTML = kpis
       .map(
@@ -906,43 +907,7 @@
   }
 
   // -------------------------------------------------------------------------
-  // 8. NEW: 10-Factor Minimal Anchor Validation Panel
-  // -------------------------------------------------------------------------
-  function renderAnchorPanel() {
-    const tierColors = {
-      "1_PanMSC_CQA_Anchor": "#059669",
-      "2_Tissue_Origin_Anchor": "#2563eb",
-      "3_Licensing_MoA_Potency": "#e11d48",
-    };
-    document.getElementById("anchor-panel-grid").innerHTML = (DATA.anchor_panel || [])
-      .map((a) => {
-        const col = tierColors[a.tier] || "#0f4c81";
-        const ranks = [
-          parseFloat(a.AD_rank) || 0, parseFloat(a.BM_rank) || 0, parseFloat(a.UC_rank) || 0,
-          parseFloat(a.PL_rank) || 0, parseFloat(a.Dental_rank) || 0, parseFloat(a.iPSC_rank) || 0,
-        ];
-        return `<div class="anchor-card" style="border-top-color:${col}">
-          <div class="anchor-top">
-            <span><a class="gene-sym" style="font-size:15px" href="https://www.uniprot.org/uniprotkb/${esc(a.uniprot_id)}" target="_blank" rel="noopener">${esc(a.gene)}</a></span>
-            <span class="badge" style="background:${col}18;color:${col}">${esc(a.tier_zh)}</span>
-          </div>
-          <div style="font-size:11.8px;color:#475569">${esc(a.protein_name)}</div>
-          <div class="anchor-rationale">${esc(a.rationale)}</div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-            <div>
-              <span class="badge badge-cohort">建議方法：${esc(a.assay)}</span>
-              ${a.tau_all ? `<span class="badge badge-shared">τ=${Number(a.tau_all).toFixed(2)}</span>` : ""}
-              ${a.lfc_licensed ? `<span class="badge badge-ni">預激活 +${Number(a.lfc_licensed).toFixed(1)}</span>` : ""}
-            </div>
-            ${renderSpark6(ranks)}
-          </div>
-        </div>`;
-      })
-      .join("");
-  }
-
-  // -------------------------------------------------------------------------
-  // 9. Inflammatory Licensing & Enriched Provenance Registry
+  // 8. Inflammatory Licensing & Enriched Provenance Registry
   // -------------------------------------------------------------------------
   function renderLicensing() {
     const list = DATA.licensed_proteins || [];
@@ -1082,12 +1047,6 @@
         rows.map((r) => [r.sym, r.ensg, r.name, r.role, r.n_axes, r.axes.join(";"), r.auto_moa, r.score, r.tier, r.mod, r.phase, r.drugs, r.cns_score, r.cns_dis, r.safety_n, r.ligands, r.lic_ligs]));
     });
 
-    document.getElementById("anchor-export").addEventListener("click", () => {
-      downloadCSV("MSC_Minimal_12Factor_Anchor_Panel.csv",
-        ["Gene", "UniProt", "Protein_Name", "Tier", "Assay", "Tau", "Dominant_Source", "Licensed_log2FC", "Rationale"],
-        DATA.anchor_panel.map((a) => [a.gene, a.uniprot_id, a.protein_name, a.tier_zh, a.assay, a.tau_all, a.dominant_source, a.lfc_licensed, a.rationale]));
-    });
-
     document.getElementById("export-registry-csv").addEventListener("click", () => {
       downloadCSV("MSC_Secretome_Dataset_Registry_v2.csv",
         ["Cohort_ID", "Study", "Year", "DOI_or_PXD", "URL", "Tissue_Source", "Platform", "Sample_Size", "Passage", "SF_Hours", "Basal_Medium", "Oxygen", "Format", "Concentration", "Priming", "QC_Rule", "Standardized_Genes"],
@@ -1097,7 +1056,7 @@
 
   async function boot() {
     try {
-      const resp = await fetch("./data/atlas_data.json?v=2.2", { cache: "no-cache" });
+      const resp = await fetch("./data/atlas_data.json?v=2.3", { cache: "no-cache" });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       DATA = await resp.json();
       renderKPIs();
@@ -1111,7 +1070,6 @@
       renderSourceDetail();
       renderNeuroSummary();
       renderNeuroTable();
-      renderAnchorPanel();
       renderLicensing();
       renderRegistry();
       bindGlobalEvents();

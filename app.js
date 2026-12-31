@@ -1,4 +1,4 @@
-/* Multi-Source Human MSC Secretome Cloud Dashboard v2.1 Engine */
+/* Multi-Source Human MSC Secretome Cloud Dashboard v2.2 Engine */
 (() => {
   const COMP_LABELS = {
     Classical_Soluble_Secreted: { zh: "純可溶性分泌", cls: "badge-soluble", color: "#059669" },
@@ -47,6 +47,7 @@
     explorerPage: 1,
     tauTier: "HIGH",
     tauSource: "ALL",
+    tauConf: "ALL",
     tauHideSerum: true,
     tauQuery: "",
     tauPage: 1,
@@ -485,12 +486,13 @@
 
   function getFilteredTauRows() {
     let rows = DATA.tau_profiles || [];
-    if (state.tauHideSerum) rows = rows.filter((r) => !r.serum_flag);
+    if (state.tauHideSerum && state.tauConf !== "RED_SERUM") rows = rows.filter((r) => !r.serum_flag);
     if (state.tauTier === "HIGH") rows = rows.filter((r) => r.tau >= 0.65);
     else if (state.tauTier === "LOW") rows = rows.filter((r) => r.tau < 0.25);
     if (state.tauSource !== "ALL") rows = rows.filter((r) => r.dom === state.tauSource);
+    if (state.tauConf !== "ALL") rows = rows.filter((r) => r.conf === state.tauConf);
     const q = state.tauQuery.trim().toLowerCase();
-    if (q) rows = rows.filter((r) => r.g.toLowerCase().includes(q) || r.n.toLowerCase().includes(q) || r.dom.toLowerCase().includes(q));
+    if (q) rows = rows.filter((r) => r.g.toLowerCase().includes(q) || r.n.toLowerCase().includes(q) || r.dom.toLowerCase().includes(q) || (r.conf_reason || "").toLowerCase().includes(q));
 
     if (state.tauTier === "HIGH") rows = [...rows].sort((a, b) => b.tau - a.tau || (b.dom_r || 0) - (a.dom_r || 0));
     else rows = [...rows].sort((a, b) => a.tau - b.tau || b.mean_r - a.mean_r);
@@ -499,30 +501,39 @@
 
   function renderTauTable() {
     const rows = getFilteredTauRows();
+    const nGreen = rows.filter((r) => r.conf === "GREEN_HIGH").length;
+    const nYellow = rows.filter((r) => r.conf === "YELLOW_VERIFY").length;
     const pageSize = 15;
     const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
     if (state.tauPage > totalPages) state.tauPage = 1;
     const slice = rows.slice((state.tauPage - 1) * pageSize, state.tauPage * pageSize);
 
-    document.getElementById("tau-subtitle").textContent = `符合條件共 ${rows.length.toLocaleString()} 個定量經典分泌蛋白（τ < 0.25 為泛來源穩定高表現；τ ≥ 0.65 為組織高度特異）`;
+    document.getElementById("tau-subtitle").textContent = `符合條件共 ${rows.length.toLocaleString()} 個定量經典分泌蛋白（🟢 高可信 ${nGreen} · 🟡 待複驗 ${nYellow}；τ < 0.25 為泛來源穩定，τ ≥ 0.65 為組織特異）`;
     const tbody = document.getElementById("tau-tbody");
     tbody.innerHTML = !slice.length
-      ? `<tr><td colspan="8" style="text-align:center;color:#64748b;padding:22px;">無符合條件之蛋白</td></tr>`
+      ? `<tr><td colspan="9" style="text-align:center;color:#64748b;padding:22px;">無符合條件之蛋白</td></tr>`
       : slice
           .map((r) => {
             const col = (DATA.source_profiles[r.dom] || {}).color || "#334155";
             const tCls = r.tau < 0.25 ? "badge-soluble" : r.tau >= 0.65 ? "badge-warn" : "badge-shared";
+            const confMeta =
+              r.conf === "GREEN_HIGH"
+                ? { cls: "badge-conf-green", dot: "#16a34a", lbl: "高可信" }
+                : r.conf === "RED_SERUM"
+                ? { cls: "badge-conf-red", dot: "#dc2626", lbl: "血清疑慮" }
+                : { cls: "badge-conf-yellow", dot: "#d97706", lbl: "待複驗" };
             return `<tr>
-              <td><a class="gene-sym" href="https://www.uniprot.org/uniprotkb/${esc(r.u)}" target="_blank" rel="noopener">${esc(r.g)}</a>${r.serum_flag ? ' <span class="badge badge-intra">血清疑慮</span>' : ""}</td>
+              <td><a class="gene-sym" href="https://www.uniprot.org/uniprotkb/${esc(r.u)}" target="_blank" rel="noopener">${esc(r.g)}</a></td>
               <td>${esc(r.n || "-")}</td>
               <td><span class="badge ${tCls} mono">${r.tau.toFixed(3)}</span></td>
               <td class="mono">${r.tau_dda !== null ? r.tau_dda.toFixed(3) : "-"}</td>
-              <td>
-                <span class="badge" style="background:${col}18;color:${col}">${esc(r.dom)}</span>
-                ${r.single_study ? '<span class="badge badge-intra" title="該主導來源目前僅有 1 項獨立研究">單研究</span>' : ""}
+              <td><span class="badge" style="background:${col}18;color:${col}">${esc(r.dom)}</span></td>
+              <td style="min-width:145px">
+                <span class="badge ${confMeta.cls}"><i class="conf-dot" style="background:${confMeta.dot}"></i>${confMeta.lbl}</span>
+                <div class="conf-sub">${esc(r.conf_reason || "")}</div>
               </td>
               <td>${renderSpark6(r.ranks)}</td>
-              <td class="mono">${r.np} / 17</td>
+              <td class="mono">${r.np} / 17<div class="conf-sub">${r.n_st || 0} 篇研究</div></td>
               <td class="mono" style="color:#be123c;font-weight:600">${r.lic !== null ? `+${r.lic.toFixed(1)}` : "-"}</td>
             </tr>`;
           })
@@ -1041,13 +1052,14 @@
       });
     });
     document.getElementById("tau-source-filter").addEventListener("change", (e) => { state.tauSource = e.target.value; state.tauPage = 1; renderTauTable(); });
+    document.getElementById("tau-conf-filter").addEventListener("change", (e) => { state.tauConf = e.target.value; state.tauPage = 1; renderTauTable(); });
     document.getElementById("tau-hide-serum").addEventListener("change", (e) => { state.tauHideSerum = e.target.checked; state.tauPage = 1; renderTauTable(); });
     document.getElementById("tau-search").addEventListener("input", (e) => { state.tauQuery = e.target.value; state.tauPage = 1; renderTauTable(); });
     document.getElementById("tau-export").addEventListener("click", () => {
       const rows = getFilteredTauRows();
-      downloadCSV("MSC_Secretome_Yanai_Tau_Quantitative.csv",
-        ["Gene", "UniProt", "Protein_Name", "Tau_All", "Tau_DDA", "Dominant_Source", "Single_Study_Caveat", "AD_Rank", "BM_Rank", "UC_Rank", "PL_Rank", "Dental_Rank", "iPSC_Rank", "Primary_Cohorts", "Licensed_log2FC"],
-        rows.map((r) => [r.g, r.u, r.n, r.tau, r.tau_dda ?? "", r.dom, r.single_study, ...r.ranks, r.np, r.lic ?? ""]));
+      downloadCSV("MSC_Secretome_Yanai_Tau_Quantitative_v2.2.csv",
+        ["Gene", "UniProt", "Protein_Name", "Tau_All", "Tau_DDA", "Dominant_Source", "Confidence_Tier", "Confidence_Reason", "Independent_Studies", "Single_Study_Caveat", "AD_Rank", "BM_Rank", "UC_Rank", "PL_Rank", "Dental_Rank", "iPSC_Rank", "Primary_Cohorts", "Licensed_log2FC"],
+        rows.map((r) => [r.g, r.u, r.n, r.tau, r.tau_dda ?? "", r.dom, r.conf_zh, r.conf_reason, r.n_st ?? 0, r.single_study, ...r.ranks, r.np, r.lic ?? ""]));
     });
 
     // Neuro/OL target controls
@@ -1085,7 +1097,7 @@
 
   async function boot() {
     try {
-      const resp = await fetch("./data/atlas_data.json?v=2.1", { cache: "no-cache" });
+      const resp = await fetch("./data/atlas_data.json?v=2.2", { cache: "no-cache" });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       DATA = await resp.json();
       renderKPIs();

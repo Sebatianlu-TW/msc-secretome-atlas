@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>人類多來源 MSC Secretome 公開蛋白質體累積圖譜 v2.4 | Multi-Source MSC Secretome Atlas</title>
+  <title>人類多來源 MSC Secretome 公開蛋白質體累積圖譜 v2.5 | Multi-Source MSC Secretome Atlas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2.4" />
+  <link rel="stylesheet" href="./styles.css?v=2.5" />
 </head>
 <body>
   <!-- Sticky Top Navigation -->
@@ -16,7 +16,7 @@
       <div class="brand">
         <div class="brand-badge">MSC</div>
         <div>
-          <div class="brand-title">人類多來源 MSC Secretome 蛋白質體圖譜 <span class="ver-pill">v2.4</span></div>
+          <div class="brand-title">人類多來源 MSC Secretome 蛋白質體圖譜 <span class="ver-pill">v2.5</span></div>
           <div class="brand-sub">Quantitative Multi-Source Proteomics · Platform-Corrected Similarity · PERMANOVA · Yanai τ · Soluble vs. (exosome)</div>
         </div>
       </div>
@@ -35,7 +35,7 @@
     <section class="hero-card">
       <div class="hero-top">
         <div>
-          <span class="pill pill-accent">Atlas v2.4 · 多平台蛋白質體整合 + Percentile Rank / PERMANOVA / Yanai τ 三色可信度燈號</span>
+          <span class="pill pill-accent">Atlas v2.5 · 多平台蛋白質體整合 + Percentile Rank / PERMANOVA / Yanai τ 三色可信度燈號</span>
           <h1>人類 6 大組織來源 MSC Secretome 公開蛋白質體累積圖譜</h1>
           <p class="hero-desc">
             本平台整合 <strong>7 項公開人類 MSC 分泌體蛋白質體來源</strong>（共 <strong>19 個標準化佇列</strong>，涵蓋 <strong>AD、BM、UC/WJ、PL、Dental [DPSC/SHED] 與 iPSC-MSC</strong>），
@@ -209,34 +209,51 @@
       </div>
     </section>
 
-    <!-- SECTION 3 (NEW V2): VARIANCE PARTITIONING & QUANTITATIVE YANAI TAU INDEX -->
+    <!-- SECTION 3: DATA RELIABILITY (VARIANCE PARTITIONING) & QUANTITATIVE TISSUE SPECIFICITY (YANAI TAU) -->
     <section id="quantitative-v2" class="card section-block">
       <div class="section-header">
         <div>
-          <span class="section-kicker">STATISTICAL RIGOR &amp; QUANTITATIVE SPECIFICITY (V2)</span>
-          <h2>變異數拆解（PERMANOVA R²）與定量組織特異性指數（Yanai τ）</h2>
+          <span class="section-kicker">DATA RELIABILITY &amp; QUANTITATIVE SPECIFICITY</span>
+          <h2>數據可信度檢核（變異來源拆解）與各組織定量高低排名（Yanai τ）</h2>
           <p class="section-desc">
-            針對 17 個原始定量佇列進行「研究內 Percentile Rank 正規化」後，先以多變量 PERMANOVA 誠實量化<strong>「研究/平台/培養條件」vs.「純組織來源」vs.「發炎預激活」vs.「捐贈者個體差」</strong>各自解釋多少變異，再以 <strong>Yanai τ 指數（0=泛來源穩定高表現，1=單一組織高度特異）</strong>取代純有無比較。
+            這區用白話回答兩個最關鍵的問題：<strong>① 我們看到不同 MSC 分泌體長得不一樣，到底幾成是真的「組織不同」、幾成其實是「不同實驗室／儀器」造成的？</strong>
+            <strong>② 哪些蛋白是「6 種組織都一樣高（共同核心）」，哪些是「集中在某種組織特別高（組織專屬）」？</strong>
           </p>
+        </div>
+      </div>
+
+      <!-- Plain-Language 3-Step Visual Guide -->
+      <div class="plain-guide-grid">
+        <div class="plain-guide-card">
+          <div class="plain-guide-head">① 先統一尺規：研究內百分位排名（0–100%）</div>
+          不同論文的質譜儀器與強度單位不同，直接相減就像拿「滿分 100 分與滿分 1000 分的考卷」硬比總分。因此我們先在<strong>每篇研究內部</strong>把蛋白豐度轉成<strong>班級排名百分比</strong>（例如 <code>99%</code> = 該研究前 1% 最高豐度；<code>0%</code> = 未測到），才能跨研究定量比較。
+        </div>
+        <div class="plain-guide-card g-step2">
+          <div class="plain-guide-head">② 拆解差異來源：下方 A 圖怎麼看？</div>
+          每條橫條總長都是 100%，代表樣本間所有的分泌體差異。<strong>先看「跨實驗室混比」（灰條佔 52–55%）</strong>＝代表不同實驗室的儀器與培養條件影響很大；<strong>再看「同實驗室對照」（綠條高達 39–82%）</strong>＝條件固定後，組織來源差異非常明顯且真實存在！
+        </div>
+        <div class="plain-guide-card g-step3">
+          <div class="plain-guide-head">③ 找共同 vs. 專屬：下方 B 表 τ 值與燈號怎麼用？</div>
+          <strong>Yanai τ 介於 0 到 1</strong>：<strong>越接近 0</strong>（如 <code>FN1 = 0.005</code>）代表 6 種組織都一樣高（通用核心）；<strong>越接近 1</strong>（如 <code>SMOC1 = 0.982</code>）代表集中單一組織。表格預設只顯示<strong>🟢 高可信</strong>，幫你一鍵避開只出現在單一研究的批次假陽性。
         </div>
       </div>
 
       <!-- Part A: Variance Partitioning -->
       <div class="subpanel" style="margin-bottom:20px;">
         <div class="subpanel-head">
-          <h4>A. 兩層變異數拆解（Euclidean PERMANOVA R² %，200–300 次置換檢定）</h4>
+          <h4>A. 差異來源拆解：實驗室批次 vs. 純組織來源各自佔幾成？（PERMANOVA R² %）</h4>
           <div class="legend-items">
-            <span class="legend-item"><i class="dot" style="background:#059669"></i>純組織來源 (Unique Tissue)</span>
-            <span class="legend-item"><i class="dot" style="background:#e11d48"></i>預處理/發炎刺激 (Priming)</span>
-            <span class="legend-item"><i class="dot" style="background:#64748b"></i>研究/平台/培養條件 (Unique Study)</span>
-            <span class="legend-item"><i class="dot" style="background:#f59e0b"></i>研究與組織共線混雜 (Shared)</span>
-            <span class="legend-item"><i class="dot" style="background:#cbd5e1"></i>捐贈者與殘差 (Donor/Residual)</span>
+            <span class="legend-item"><i class="dot" style="background:#059669"></i>純組織來源差異</span>
+            <span class="legend-item"><i class="dot" style="background:#e11d48"></i>發炎預激活刺激</span>
+            <span class="legend-item"><i class="dot" style="background:#64748b"></i>實驗室/儀器/培養條件</span>
+            <span class="legend-item"><i class="dot" style="background:#f59e0b"></i>實驗室與組織分不開的混雜</span>
+            <span class="legend-item"><i class="dot" style="background:#cbd5e1"></i>捐贈者個體差與殘差</span>
           </div>
         </div>
         <div id="variance-partition-chart"></div>
         <div class="callout-note" style="margin-top:12px;">
-          <strong>核心統計結論：</strong>跨不同實驗室直接合併時，<strong>研究／平台／培養條件（Passage、16–72h SFM、hPL vs FBS）單獨解釋高達 52.3% 變異</strong>（與組織混雜另佔 30.2%）；
-          但在<strong>培養條件與平台完全受控的同研究設計</strong>下，純組織來源穩定解釋 <strong>39.1%–81.8%</strong>（Shin 81.8%、Kehl 71.5%、Hodgson-Garms 52.3%、PXD068866 39.1%，皆 <em>p</em> ≤ 0.005），而發炎預激活（IFN-γ+TNF-α）額外獨立解釋 <strong>23.7%</strong>！
+          <strong>一句話結論：</strong>「跨研究直接混在一起比」時，實驗室與培養條件差異（52.3%）遠大於純組織差異（7.4%），所以<strong>不能只憑單一研究就說某蛋白是組織獨有</strong>；
+          但「同研究、相同儀器與培養條件」下，純組織來源穩定解釋 <strong>39.1%–81.8%</strong>（皆 <em>p</em> ≤ 0.005，通過分析門檻），代表組織差異是真實訊號——因此下方 B 表特別設計了<strong>三色可信度燈號</strong>幫你過濾批次雜訊。
         </div>
       </div>
 
@@ -244,13 +261,13 @@
       <div class="explorer-panel">
         <div class="explorer-header">
           <div>
-            <h3>B. 經典分泌／ECM 蛋白定量組織特異性指數（Yanai τ 探索器）</h3>
-            <p class="explorer-sub" id="tau-subtitle">比較跨 6 種組織來源的研究內平均 Percentile Rank（0–100%）與 τ 特異性分數</p>
+            <h3>B. 蛋白定量組織特異性排行榜（Yanai τ 探索器）</h3>
+            <p class="explorer-sub" id="tau-subtitle">預設僅顯示 🟢 高可信標的（跨研究或頭對頭複驗通過），可隨時切換檢視所有蛋白</p>
           </div>
           <div class="explorer-tools">
             <div class="segmented" id="tau-tier-switcher">
-              <button class="seg-btn active" data-tier="HIGH">高 τ 組織特異 (τ ≥ 0.65)</button>
-              <button class="seg-btn" data-tier="LOW">低 τ 泛來源核心 (τ &lt; 0.25)</button>
+              <button class="seg-btn active" data-tier="HIGH">高 τ 組織專屬 (τ ≥ 0.65)</button>
+              <button class="seg-btn" data-tier="LOW">低 τ 全來源通用 (τ &lt; 0.25)</button>
               <button class="seg-btn" data-tier="ALL">全部定量蛋白 (787)</button>
             </div>
             <select id="tau-source-filter" class="input-select">
@@ -263,8 +280,8 @@
               <option value="iPSC-MSC">主導：iPSC-MSC</option>
             </select>
             <select id="tau-conf-filter" class="input-select">
+              <option value="GREEN_HIGH" selected>🟢 僅綠燈・高可信（預設去批次）</option>
               <option value="ALL">全部可信度燈號</option>
-              <option value="GREEN_HIGH">🟢 僅綠燈・高可信（一鍵去批次）</option>
               <option value="YELLOW_VERIFY">🟡 僅黃燈・待複驗（單研究支持）</option>
               <option value="RED_SERUM">🔴 僅紅燈・疑似血清殘留</option>
             </select>
@@ -273,10 +290,18 @@
             <button id="tau-export" class="btn-outline">匯出 τ 清單 CSV</button>
           </div>
         </div>
+        <div class="tau-example-strip">
+          <div class="tau-ex-card">
+            <strong>怎麼看「低 τ」（找共同核心／品管內控）：</strong>例如 <code>FN1</code>（<strong>τ = 0.005</strong>），右方 6 根柱狀條全部接近 100%，代表不論 AD、BM、UC、PL、Dental 或 iPSC 表現都極高且穩定。
+          </div>
+          <div class="tau-ex-card">
+            <strong>怎麼看「高 τ」（找單一組織優勢標的）：</strong>例如 <code>SMOC1</code>（<strong>τ = 0.982</strong>，🟢 高可信），柱狀條集中在 BM-MSC 且跨 4 篇獨立研究複驗，比單純看「有沒有測到」更精準。
+          </div>
+        </div>
         <div class="gate-strip">
-          <strong>PERMANOVA 檢核門檻與三色燈號規則：</strong>同研究受控設計之純組織 R² 達 <strong>39.1%–81.8%</strong>（皆 <em>p</em> ≤ 0.005，通過 ≥20% 分析門檻）；但因跨研究平台批次 R² 高達 52.3%，本表為每個蛋白標註三色可信度——
-          <span class="badge badge-conf-green"><i class="conf-dot" style="background:#16a34a"></i>高可信</span> 跨 ≥2 篇獨立研究驗證，或具同研究頭對頭定量富集（log₂FC ≥ 1.5）；
-          <span class="badge badge-conf-yellow"><i class="conf-dot" style="background:#d97706"></i>待複驗</span> 主導來源僅單一研究支持，易受平台深度影響、建議補驗證；
+          <strong>三色可信度燈號定義：</strong>
+          <span class="badge badge-conf-green"><i class="conf-dot" style="background:#16a34a"></i>高可信</span> 跨 ≥2 篇獨立研究驗證，或具同研究頭對頭定量富集（log₂FC ≥ 1.5），最推薦採用；
+          <span class="badge badge-conf-yellow"><i class="conf-dot" style="background:#d97706"></i>待複驗</span> 主導來源僅單一研究支持，可能受該實驗室質譜深度影響、列為觀察假說；
           <span class="badge badge-conf-red"><i class="conf-dot" style="background:#dc2626"></i>血清疑慮</span> 單來源血漿/Ig 殘留高風險。
         </div>
         <div class="table-wrap">
@@ -285,12 +310,12 @@
               <tr>
                 <th>基因符號</th>
                 <th>蛋白質名稱</th>
-                <th>Yanai τ (全量)</th>
-                <th>τ (僅DDA)</th>
+                <th title="0=6種組織一樣高；1=集中單一組織">組織專一性 τ<br><span style="font-weight:400;font-size:10.5px;color:#64748b">(0通用 → 1專屬)</span></th>
+                <th title="僅納入 DDA 平台計算之 τ，排除 DIA 深度差">同平台 τ<br><span style="font-weight:400;font-size:10.5px;color:#64748b">(排除 DIA)</span></th>
                 <th>主導組織</th>
                 <th>可信度分級燈號</th>
-                <th>6 大組織豐度分佈（研究內 Rank 0–100%）</th>
-                <th>原始佇列</th>
+                <th>6 組織相對高低<br><span style="font-weight:400;font-size:10.5px;color:#64748b">(條越高代表越豐富)</span></th>
+                <th>支持佇列</th>
                 <th>發炎誘導</th>
               </tr>
             </thead>
@@ -315,6 +340,36 @@
           </p>
         </div>
       </div>
+
+      <!-- Clear Selection Criteria & Within-Study Head-to-Head Comparison Table -->
+      <div class="criteria-panel">
+        <div class="criteria-title">本區各組織標的篩選標準與「同研究頭對頭比較組」對照說明</div>
+        <ul class="criteria-bullets">
+          <li><strong>共通前置過濾：</strong>僅納入 UniProtKB 註解之<strong>經典分泌／ECM 蛋白（807 個）</strong>以排除胞內裂解雜訊，且皆須先通過各原始研究之捐贈者再現性 QC（如 ≥2/3 或 ≥3/5 捐贈者、DIA ≥70% 樣本、<code>PXD083904</code> ≥2× DMEM 空白對照）。</li>
+          <li><strong>三種清單切換標準：</strong>
+            ① <strong>定量高富集（預設 ＆ 上方 Top 15 長條圖 ＆ 右側通路輸入集）</strong>：僅在<strong>同一研究、同質譜儀與同培養條件</strong>下進行頭對頭比較，取該組織相較其他來源之<strong>最大 log₂FC ≥ 1.5（豐度高出 ≥ 2.83 倍）</strong>由高到低排序；
+            ② <strong>僅此來源獨有</strong>：6 大組織中僅此單一來源檢出（1/6，易受 DIA 深度影響，建議搭配 ① 或上方 🟢 綠燈 τ 判讀）；
+            ③ <strong>全部經典分泌</strong>：該來源任一佇列檢出之所有經典分泌蛋白（Pan-MSC 分頁則為 6/6 全來源共有之 210 個蛋白，依原始佇列檢出數由高到低排序）。
+          </li>
+        </ul>
+        <table class="criteria-table">
+          <thead>
+            <tr>
+              <th style="width:150px">組織來源</th>
+              <th>納入計算最大頭對頭 log₂FC（≥ 1.5）之同研究比較組</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>AD-MSC</strong></td><td><code>Shin 2021</code> (AD vs. 其他)、<code>Hodgson-Garms 2025</code> (AD vs. 其他)、<code>PXD068866</code> (AD vs. PL) 三者取最大值</td></tr>
+            <tr><td><strong>BM-MSC</strong></td><td><code>Shin 2021</code> (BM vs. 其他)、<code>Hodgson-Garms 2025</code> (BM vs. 其他) 取最大值</td></tr>
+            <tr><td><strong>UC-MSC</strong></td><td><code>Shin 2021</code> (WJ vs. 其他)、<code>Hodgson-Garms 2025</code> (UC vs. 其他) 取最大值</td></tr>
+            <tr><td><strong>PL-MSC</strong></td><td><code>Shin 2021</code> (PL vs. 其他)、<code>PXD068866</code> (PL vs. AD) 取最大值</td></tr>
+            <tr><td><strong>Dental-MSC</strong></td><td><code>PXD083904</code> (DPSC vs. BM)、<code>PXD083904</code> (SHED vs. BM) 取最大值（另單獨繪製 DPSC vs. SHED 之 |log₂FC| ≥ 1.5 雙向對照圖）</td></tr>
+            <tr><td><strong>iPSC-MSC</strong></td><td><code>Hodgson-Garms 2025</code> (iPSC vs. BM / UC / AD)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
       <div class="source-tabs" id="source-tabs"></div>
       <div id="source-detail-panel" class="source-detail"></div>
     </section>
@@ -391,11 +446,11 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <span>人類多來源 MSC Secretome 公開蛋白質體累積圖譜 v2.4 · Quantitative Multi-Source Atlas</span>
-      <span>包含：互動交集圖 · 平台校正相似度 · PERMANOVA 變異拆解 · Yanai τ 三色可信度燈號 · 各組織頭對頭差異與通路</span>
+      <span>人類多來源 MSC Secretome 公開蛋白質體累積圖譜 v2.5 · Quantitative Multi-Source Atlas</span>
+      <span>包含：互動交集圖 · 平台校正相似度 · 變異來源拆解 · Yanai τ 三色可信度燈號 · 各組織頭對頭差異與通路</span>
     </div>
   </footer>
 
-  <script src="./app.js?v=2.4"></script>
+  <script src="./app.js?v=2.5"></script>
 </body>
 </html>

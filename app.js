@@ -1,4 +1,4 @@
-/* Multi-Source Human MSC Secretome Cloud Dashboard v2.0 Engine */
+/* Multi-Source Human MSC Secretome Cloud Dashboard v2.1 Engine */
 (() => {
   const COMP_LABELS = {
     Classical_Soluble_Secreted: { zh: "純可溶性分泌", cls: "badge-soluble", color: "#059669" },
@@ -1071,7 +1071,7 @@
     });
 
     document.getElementById("anchor-export").addEventListener("click", () => {
-      downloadCSV("MSC_Minimal_10Factor_Anchor_Panel.csv",
+      downloadCSV("MSC_Minimal_12Factor_Anchor_Panel.csv",
         ["Gene", "UniProt", "Protein_Name", "Tier", "Assay", "Tau", "Dominant_Source", "Licensed_log2FC", "Rationale"],
         DATA.anchor_panel.map((a) => [a.gene, a.uniprot_id, a.protein_name, a.tier_zh, a.assay, a.tau_all, a.dominant_source, a.lfc_licensed, a.rationale]));
     });
@@ -1085,7 +1085,7 @@
 
   async function boot() {
     try {
-      const resp = await fetch("./data/atlas_data.json");
+      const resp = await fetch("./data/atlas_data.json?v=2.1", { cache: "no-cache" });
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       DATA = await resp.json();
       renderKPIs();

@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>人類多來源 MSC Secretome 公開蛋白質體累積圖譜 v2.1 | Multi-Source MSC Secretome Atlas</title>
+  <title>人類多來源 MSC Secretome 公開蛋白質體累積圖譜 v2.2 | Multi-Source MSC Secretome Atlas</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css?v=2.1" />
+  <link rel="stylesheet" href="./styles.css?v=2.2" />
 </head>
 <body>
   <!-- Sticky Top Navigation -->
@@ -16,7 +16,7 @@
       <div class="brand">
         <div class="brand-badge">MSC</div>
         <div>
-          <div class="brand-title">人類多來源 MSC Secretome 蛋白質體圖譜 <span class="ver-pill">v2.1</span></div>
+          <div class="brand-title">人類多來源 MSC Secretome 蛋白質體圖譜 <span class="ver-pill">v2.2</span></div>
           <div class="brand-sub">Quantitative Atlas · Neuroinflammation · OL Maturation · Autophagy · Neuroprotection</div>
         </div>
       </div>
@@ -37,12 +37,11 @@
     <section class="hero-card">
       <div class="hero-top">
         <div>
-          <span class="pill pill-accent">Atlas v2.1 · 定量 Rank / τ + 變異拆解 + 四軸神經可成藥標的（OL / 發炎 / 促自噬 / 神經保護）</span>
+          <span class="pill pill-accent">Atlas v2.2 · 多平台蛋白質體整合 + Percentile Rank / PERMANOVA / Yanai τ 可信度燈號 + 四軸神經可成藥標的</span>
           <h1>人類 6 大組織來源 MSC Secretome 累積圖譜與四軸神經可成藥標的儀表板</h1>
           <p class="hero-desc">
-            整合 <strong>7 項公開蛋白質體來源</strong>（共 <strong>19 個標準化佇列</strong>、涵蓋 <strong>AD、BM、UC/WJ、PL、Dental [DPSC/SHED] 與 iPSC-MSC</strong>），
-            全面升級為<strong>研究內 Percentile Rank 定量比較</strong>、<strong>Yanai 組織特異性指數 (τ)</strong>、<strong>培養條件 Metadata 與 PERMANOVA 變異數拆解</strong>，
-            並串接 <strong>STRING (≥0.7) + Open Targets Platform + QuickGO</strong> 完成<strong>神經發炎、寡突膠質細胞（OL）成熟、促進自噬（Autophagy）與神經保護（Neuroprotection）</strong>四軸可成藥標的篩選與 12 因子濕實驗錨點 Panel。
+            本平台整合 <strong>7 項公開人類 MSC 分泌體蛋白質體來源</strong>（共 <strong>19 個標準化佇列</strong>，涵蓋 <strong>AD、BM、UC/WJ、PL、Dental [DPSC/SHED] 與 iPSC-MSC</strong>），
+            完整揭露各來源之<strong>培養條件與 DDA / DIA 質譜技術平台</strong>，並建立「<strong>跨庫定量標準化 → 變異數拆解檢核 → 組織特異性可信度分級 → 網路映射與四軸藥效標的歸類</strong>」全流程分析框架。
           </p>
         </div>
         <div class="hero-meta">
@@ -50,6 +49,35 @@
           <div class="meta-chip" id="meta-updated">更新日期：2026-12-31</div>
         </div>
       </div>
+
+      <!-- Structured 3-Stage Methodology & Provenance Architecture -->
+      <div class="hero-method-grid">
+        <div class="hero-method-card">
+          <div class="hero-method-title"><span class="hero-method-num">1</span>公開蛋白質體來源、組織培養條件與質譜技術平台</div>
+          <ul class="hero-method-list">
+            <li><strong>資料來源（7 項 / 19 佇列）</strong>：整併 4 篇同儕審查多組織頭對頭研究（Advani 2025 系統回顧池、Shin 2021、Kehl 2019、Hodgson-Garms 2025）與 3 項最新 PRIDE 原始定量資料集（<code>PXD083904</code>、<code>PXD082583</code>、<code>PXD068866</code>）。</li>
+            <li><strong>組織培養與收集條件</strong>：皆為 2D 貼附培養、繼代數 <strong>P2–P8</strong>（多數 P3–P6）、70–80% 匯合度；擴增期採 DMEM/MEMα＋FBS 或 hPL，收集前轉為無血清（SFM/ITS）培養 <strong>16–72 小時</strong>，常氧 21% O₂ 為主（<code>PXD068866</code> 另含低氧組），並以 3–10 kDa 超濾（Amicon/FASP）或 0.2 μm 過濾濃縮；另涵蓋 <strong>IFN-γ＋TNF-α（48 h）與 IFN-γ/IL-1β 發炎預激活</strong>條件。</li>
+            <li><strong>質譜分析技術平台</strong>：涵蓋 <strong>14 個 DDA 原始佇列</strong>（無標定 LC-MS/MS DDA LFQ / Top3，另加 2 個 DDA 回顧池）與 <strong>3 個高深度 DIA 佇列</strong>（<strong>Orbitrap Astral DIA</strong>，單佇列可定量 1,262–5,228 個蛋白）；全量蛋白均經 <strong>UniProtKB Human Reviewed</strong> 標準化並以 <strong>ExoCarta v6 / Vesiclepedia v5.1</strong> 拆解可溶性分泌與 <code>(exosome)</code> 囊泡載體。</li>
+          </ul>
+        </div>
+        <div class="hero-method-card step-quant">
+          <div class="hero-method-title"><span class="hero-method-num">2</span>跨數據庫定量比較：Percentile Rank、PERMANOVA 與 Yanai τ</div>
+          <ul class="hero-method-list">
+            <li><strong>研究內 Percentile Rank 正規化</strong>：由於不同研究之質譜深度（數百 vs. 數千蛋白）與訊號單位（LFQ / Top3 / DIA Intensity）無法直接相減，先將各佇列內部蛋白豐度轉為 <strong>0–1 百分位排名</strong>，統一跨資料庫尺度並以 Spearman ρ / Top-150 Jaccard 修正組織相似度。</li>
+            <li><strong>兩層 PERMANOVA（R²%）變異數拆解</strong>：先檢驗跨研究批次效應（52.3%）vs. 同研究受控設計下之<strong>純組織來源解釋力（39.1%–81.8%，皆 <em>p</em> ≤ 0.005）</strong>，確認組織生物差異真實通過門檻後再進行定量特異性判讀。</li>
+            <li><strong>Yanai τ 組織特異性與三色可信度燈號</strong>：以 <strong>τ（0＝泛來源穩定核心，1＝單組織高度特異）</strong>取代純有無比較，並針對跨研究批次風險加入<strong>🟢高可信（跨 ≥2 篇獨立研究或同研究 log₂FC ≥ 1.5 複驗）</strong>、<strong>🟡待複驗（單研究支持）</strong>與<strong>🔴血清疑慮</strong>分級燈號。</li>
+          </ul>
+        </div>
+        <div class="hero-method-card step-target">
+          <div class="hero-method-title"><span class="hero-method-num">3</span>四軸神經藥效可成藥標的歸類方式（網路映射 × 本體 × 成藥性）</div>
+          <ul class="hero-method-list">
+            <li><strong>① 種子配體精選與 STRING 網路映射</strong>：自本圖譜篩出 <strong>137 個</strong>神經／自噬／免疫／保護相關 MSC 分泌蛋白與 Exosome 載體，透過 <strong>STRING v12（人類 9606，高可信互動分數 ≥ 0.700）</strong>外推其宿主細胞膜受體與下游效應蛋白。</li>
+            <li><strong>② QuickGO 本體與藥理方向四軸歸類</strong>：依 <strong>QuickGO GO Term</strong> 與通路規則歸類至：<strong>OL 成熟／髓鞘化</strong>（<code>GO:0048709/0042552</code>）、<strong>神經發炎／小膠質</strong>（<code>GO:0150076/0001774</code>）、<strong>促進自噬反應</strong>（<code>GO:0010508/0016239</code>，明確細分活化啟動、抑制煞車、溶酶體通量增強與核心元件）、<strong>神經保護</strong>（<code>GO:0043524</code> 抗神經元凋亡與神經營養／抗氧化路徑）。</li>
+            <li><strong>③ Open Targets 可成藥性排序與 12 因子 Panel</strong>：即時串接 <strong>Open Targets Platform</strong> 取得 Tractability（SM/抗體/PROTAC）、Phase I–IV 臨床藥物、CNS 疾病分數與安全警示，綜合排序 <strong>239 個四軸可成藥標的</strong>（含 16 個 ≥3 軸全方位核心）並收斂出 <strong>12 因子濕實驗驗證 Panel</strong>。</li>
+          </ul>
+        </div>
+      </div>
+
       <div class="kpi-grid" id="kpi-grid"></div>
     </section>
 
@@ -244,10 +272,22 @@
               <option value="Dental-MSC">主導：Dental-MSC</option>
               <option value="iPSC-MSC">主導：iPSC-MSC</option>
             </select>
+            <select id="tau-conf-filter" class="input-select">
+              <option value="ALL">全部可信度燈號</option>
+              <option value="GREEN_HIGH">🟢 僅綠燈・高可信（一鍵去批次）</option>
+              <option value="YELLOW_VERIFY">🟡 僅黃燈・待複驗（單研究支持）</option>
+              <option value="RED_SERUM">🔴 僅紅燈・疑似血清殘留</option>
+            </select>
             <label class="check-label"><input type="checkbox" id="tau-hide-serum" checked /> 過濾單研究血清/Ig殘留</label>
             <input type="text" id="tau-search" class="input-search" style="width:190px" placeholder="搜尋基因或蛋白..." />
             <button id="tau-export" class="btn-outline">匯出 τ 清單 CSV</button>
           </div>
+        </div>
+        <div class="gate-strip">
+          <strong>PERMANOVA 檢核門檻與三色燈號規則：</strong>同研究受控設計之純組織 R² 達 <strong>39.1%–81.8%</strong>（皆 <em>p</em> ≤ 0.005，通過 ≥20% 分析門檻）；但因跨研究平台批次 R² 高達 52.3%，本表為每個蛋白標註三色可信度——
+          <span class="badge badge-conf-green"><i class="conf-dot" style="background:#16a34a"></i>高可信</span> 跨 ≥2 篇獨立研究驗證，或具同研究頭對頭定量富集（log₂FC ≥ 1.5）；
+          <span class="badge badge-conf-yellow"><i class="conf-dot" style="background:#d97706"></i>待複驗</span> 主導來源僅單一研究支持，易受平台深度影響、建議補驗證；
+          <span class="badge badge-conf-red"><i class="conf-dot" style="background:#dc2626"></i>血清疑慮</span> 單來源血漿/Ig 殘留高風險。
         </div>
         <div class="table-wrap">
           <table class="data-table">
@@ -258,6 +298,7 @@
                 <th>Yanai τ (全量)</th>
                 <th>τ (僅DDA)</th>
                 <th>主導組織</th>
+                <th>可信度分級燈號</th>
                 <th>6 大組織豐度分佈（研究內 Rank 0–100%）</th>
                 <th>原始佇列</th>
                 <th>發炎誘導</th>
@@ -456,11 +497,11 @@
 
   <footer class="footer">
     <div class="container footer-inner">
-      <span>人類多來源 MSC Secretome 公開蛋白質體累積圖譜 v2.1 · Quantitative Multi-Source Atlas</span>
-      <span>包含：平台校正相似度 · Yanai τ 特異性 · PERMANOVA 變異拆解 · 四軸神經可成藥標的（OL / 發炎 / 促自噬 / 神經保護） · 12 因子錨點驗證</span>
+      <span>人類多來源 MSC Secretome 公開蛋白質體累積圖譜 v2.2 · Quantitative Multi-Source Atlas</span>
+      <span>包含：平台校正相似度 · PERMANOVA 變異拆解 · Yanai τ 三色可信度燈號 · 四軸神經可成藥標的（OL / 發炎 / 促自噬 / 神經保護） · 12 因子錨點驗證</span>
     </div>
   </footer>
 
-  <script src="./app.js?v=2.1"></script>
+  <script src="./app.js?v=2.2"></script>
 </body>
 </html>

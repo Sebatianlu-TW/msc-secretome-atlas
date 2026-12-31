@@ -199,6 +199,9 @@ a:hover { text-decoration: underline; }
 .badge-dual { background: #fce7f3; color: #9d174d; }
 .badge-ol { background: #ccfbf1; color: #115e59; }
 .badge-ni { background: #fee2e2; color: #991b1b; }
+.badge-auto { background: #f3e8ff; color: #6b21a8; }
+.badge-np { background: #e0f2fe; color: #075985; }
+.badge-auto-moa { background: #faf5ff; color: #7e22ce; border: 1px solid #e9d5ff; font-size: 10.2px; }
 .badge-tier1 { background: #dcfce7; color: #166534; }
 .badge-tier2 { background: #dbeafe; color: #1d4ed8; }
 .badge-tier3 { background: #fef3c7; color: #92400e; }
